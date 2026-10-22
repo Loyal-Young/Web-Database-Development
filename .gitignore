@@ -1,0 +1,6 @@
+/data/runtime/
+/runtime/php/
+/server.log
+/project/*.bundle
+/data/team/*.pdf
+/data/team/*.pptx
