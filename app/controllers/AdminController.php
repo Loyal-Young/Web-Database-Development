@@ -1,0 +1,48 @@
+<?php
+/**
+ * 北美看台 · 后台认证、资料维护与内容审核控制器。
+ */
+declare(strict_types=1);
+
+final class AdminController
+{
+    public function __construct(private AdminModel $model, private CommunityModel $community) {}
+
+    public function show(): void
+    {
+        $data = ['team'=>$this->community->team()];
+        if (!empty($_SESSION['admin_id'])) {
+            $data['members'] = $this->community->members();
+            $data['allMessages'] = $this->community->messages(false);
+            $data['allArticles'] = $this->community->articles(false);
+        }
+        render('admin',$data);
+    }
+
+    public function submit(): void
+    {
+        $action = request_text($_POST,'action',20);
+        if ($action === 'login') {
+            $password = $_POST['password'] ?? '';
+            $user = request_text($_POST,'username',80);
+            $id = is_string($password) && strlen($password) <= 1024 ? $this->model->authenticate($user,$password) : null;
+            if (!$id) {
+                redirect_to('admin','用户名或密码有误。');
+            }
+            session_regenerate_id(true);
+            $_SESSION['csrf'] = bin2hex(random_bytes(32));
+            $_SESSION['admin_id'] = $id;
+            redirect_to('admin','已登录后台。');
+        }
+        if (empty($_SESSION['admin_id'])) {
+            fail(403,'请先登录管理员账户。');
+        }
+        if ($action === 'logout') {
+            $_SESSION = [];
+            session_regenerate_id(true);
+            redirect_to('admin','已退出后台。');
+        }
+        $this->model->save((int)$_SESSION['admin_id'],$action,$_POST);
+        redirect_to('admin','更改已保存。');
+    }
+}
