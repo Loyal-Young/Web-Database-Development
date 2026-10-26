@@ -9,7 +9,7 @@ try {
     if (-not (Test-Path -LiteralPath $php -PathType Leaf)) {
         throw 'Extract the complete ZIP before starting the project.'
     }
-    $phpOptions = @('-n','-d','extension_dir=runtime/php/ext','-d','extension=pdo_sqlite','-d','extension=mbstring','-d','display_errors=0','-d','log_errors=1','-d','date.timezone=Asia/Shanghai')
+    $phpOptions = @('-n','-d','opcache.enable=0','-d','extension_dir=runtime/php/ext','-d','extension=pdo_sqlite','-d','extension=mbstring','-d','display_errors=0','-d','log_errors=1','-d','date.timezone=Asia/Shanghai')
     & $php @phpOptions -r "exit(extension_loaded('pdo_sqlite') && extension_loaded('mbstring') ? 0 : 1);"
     if ($LASTEXITCODE -ne 0) { throw 'PHP could not start. Check the Microsoft Visual C++ x64 runtime and extract the full archive.' }
     $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
