@@ -9,6 +9,7 @@
 缺少 VC 运行库时，可从 Microsoft 获取 x64 版本：https://aka.ms/vs/17/release/vc_redist.x64.exe
 
 三分钟演示
+· 在首页球面上按住鼠标左键拖动，松开时停在当前角度。手机上可用一根手指横向拖动。
 · 首页的“赛事回顾”轮播决赛、季军赛与揭幕战。点击场次标签手动切换，或按“暂停”停在当前赛卡。
 · 首页 → 淘汰赛图谱 → 查看第 104 场决赛，回溯双方各自的半决赛。
 · 进入西班牙的球队征程，检查 8 场比赛；点对手，核对同一场球在两队档案中的记录。
@@ -24,6 +25,9 @@ data/personal/          将组员完成的个人作业压缩包放在此目录�
 app/、public/           PHP MVC 源码、样式、脚本和本地图片
 project/协作看板.md     项目计划与团队待办，可直接阅读或用 Obsidian Kanban 打开
 project/版本历史.bundle  源码制作过程中的 Git 提交；用 git clone "project/版本历史.bundle" "源码历史" 查看
+
+球体上的大陆轮廓来自 Natural Earth 的公共领域 1:110m Land 数据，已转换为本地纹理。网站演示无需联网获取地图。
+数据出处：https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/
 
 提交前由小组确认
 · 在管理中心填写真实成员资料，在展示稿中确认各人的数据表、MVC 文件、文档和实际工作量。

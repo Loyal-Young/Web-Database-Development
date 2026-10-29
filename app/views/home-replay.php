@@ -1,11 +1,11 @@
 <?php
 /**
- * 北美看台 · 首页赛事回顾。每一幕的插画、赛卡和入口对应同一场已入库的比赛。
+ * 北美看台 · 首页赛事回顾。互动球体与逐场比分、场馆及详情入口共用首屏。
  */
 $editions = [
-    104 => ['shot'=>'final','label'=>'决赛','en'=>'THE FINAL','heading'=>'世界杯年鉴'],
-    103 => ['shot'=>'bronze','label'=>'季军赛','en'=>'THE BRONZE MATCH','heading'=>'季军争夺战'],
-    1 => ['shot'=>'opening','label'=>'揭幕战','en'=>'OPENING MATCH','heading'=>'从墨西哥城开场'],
+    104 => ['shot'=>'final','image'=>'final-atlas.webp','label'=>'决赛','en'=>'THE FINAL','heading'=>'世界杯年鉴'],
+    103 => ['shot'=>'bronze','image'=>'bronze-atlas.webp','label'=>'季军赛','en'=>'THE BRONZE MATCH','heading'=>'季军争夺战'],
+    1 => ['shot'=>'opening','image'=>'stadium.webp','label'=>'揭幕战','en'=>'OPENING MATCH','heading'=>'从墨西哥城开场'],
 ];
 $editions = array_intersect_key($editions, $highlights);
 ?>
@@ -21,7 +21,22 @@ $editions = array_intersect_key($editions, $highlights);
     ?>
     <div id="replay-<?= $number ?>" data-replay-panel <?= $first ? 'data-current' : 'hidden' ?>>
         <div class="atlas-cover" data-shot="<?= h($edition['shot']) ?>">
-            <div class="replay-art" aria-hidden="true"></div>
+            <?php if ($first): ?>
+            <div class="replay-backdrops" aria-hidden="true">
+                <?php foreach ($editions as $backdrop): ?>
+                <div class="replay-plate" data-shot="<?= h($backdrop['shot']) ?>">
+                    <div class="replay-print"><img src="assets/<?= h($backdrop['image']) ?>" alt="" decoding="async" draggable="false"></div>
+                </div>
+                <?php endforeach ?>
+            </div>
+            <?php endif ?>
+            <div class="atlas-theatre">
+                <div class="atlas-orbit atlas-orbit-wide" aria-hidden="true"></div>
+                <div class="atlas-orbit atlas-orbit-polar" aria-hidden="true"></div>
+                <div class="atlas-orb" data-atlas-orb>
+                    <img class="atlas-poster" src="assets/atlas-ball.webp" width="800" height="800" alt="带有大陆轮廓、经纬线和足球拼缝的球体" draggable="false">
+                </div>
+            </div>
             <div class="wrap cover-inside">
                 <div class="cover-copy">
                     <p class="cover-imprint"><i aria-hidden="true"></i> <?= h($edition['en']) ?> · M<?= str_pad((string)$number,3,'0',STR_PAD_LEFT) ?></p>
@@ -38,7 +53,7 @@ $editions = array_intersect_key($editions, $highlights);
                         <a class="cover-secondary" href="<?= h($teamUrl) ?>">追踪<?= h($game['home']) ?>征程 <?= sport_icon('diagonal',14) ?></a>
                     </div>
                 </div>
-                <div class="cover-notes"><span><i aria-hidden="true"></i> 加拿大 · 墨西哥 · 美国</span><span>专题插画</span></div>
+                <div class="cover-notes"><span><i aria-hidden="true"></i> 加拿大 · 墨西哥 · 美国</span><span class="atlas-hint"><span class="atlas-desktop-hint">按住左键拖动球面</span><span class="atlas-touch-hint">横向拖动球面</span></span></div>
             </div>
         </div>
         <div class="final-slip" role="group" aria-label="<?= h($edition['label']) ?>赛果">

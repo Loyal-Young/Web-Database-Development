@@ -22,6 +22,8 @@ $pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中
     <?php if ($page === 'home'): ?>
     <link rel="stylesheet" href="assets/home-replay.css">
     <script defer src="assets/home-replay.js"></script>
+    <script defer src="assets/atlas-renderer.js"></script>
+    <script defer src="assets/atlas-motion.js"></script>
     <?php endif ?>
     <?php if (in_array($page,['journey','bracket'],true)): ?>
     <link rel="stylesheet" href="assets/<?= h($page) ?>.css">

@@ -1,4 +1,4 @@
-/* Homepage match replays. Keep the text and controls still while the artwork moves. */
+/* The match plate changes with the scorecard. The interactive globe sits in front of it. */
 [data-replay] [hidden] { display: none !important; }
 [data-replay] .replay-sr-only {
     position: absolute;
@@ -11,59 +11,136 @@
 
 [data-replay] .atlas-cover {
     overflow: hidden;
-    --replay-image: url("final-atlas.webp");
-    --replay-focus: 74% 42%;
+    --orb-metal: 223, 187, 124;
+    --orb-size: clamp(260px, 26vw, 430px);
+    background: #191713;
 }
 [data-replay] .atlas-cover[data-shot="bronze"] {
-    --replay-image: url("bronze-atlas.webp");
-    --replay-focus: 72% 48%;
+    --orb-metal: 228, 162, 113;
 }
 [data-replay] .atlas-cover[data-shot="opening"] {
-    --replay-image: url("stadium.webp");
-    --replay-focus: 77% 48%;
+    --orb-metal: 180, 211, 161;
 }
-[data-replay] .atlas-cover::before { content: none; }
-[data-replay] .replay-art {
+[data-replay] .atlas-cover::before, [data-replay] .atlas-cover::after { content: none; }
+[data-replay] .replay-backdrops {
     position: absolute;
     inset: 0;
-    z-index: -2;
+    isolation: isolate;
+    overflow: hidden;
     pointer-events: none;
-    background: var(--replay-image) var(--replay-focus) / cover no-repeat;
-    transform-origin: var(--replay-focus);
+    z-index: -1;
 }
-[data-replay] .atlas-cover[data-shot="opening"]::after {
-    background: linear-gradient(90deg, #14100de0, #18131066 47%, transparent 70%),
-                linear-gradient(0deg, #110e0cb0, transparent 33%);
-}
-[data-replay] .replay-art::after {
-    content: "";
+[data-replay] .replay-plate {
     position: absolute;
-    inset: -20% 0;
-    background: linear-gradient(113deg, transparent 40%, #ffe1a810 50%, #ffedc522 55%, transparent 67%);
-    mix-blend-mode: screen;
+    inset: 0;
+    overflow: hidden;
+    background: #191713;
     opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-    [data-replay] .replay-art {
-        animation: replay-camera 8s cubic-bezier(.19,.51,.65,1) both paused;
-    }
-    [data-replay] .replay-art::after {
-        animation: replay-light 8s linear both paused;
-    }
-    [data-replay][data-playing="true"] .replay-art,
-    [data-replay][data-playing="true"] .replay-art::after {
-        animation-play-state: running;
-    }
+[data-replay] .replay-plate:first-child { opacity: 1; }
+[data-replay] .replay-plate[data-shot="bronze"] { background: #191310; }
+[data-replay] .replay-plate[data-shot="opening"] { background: #101a18; }
+[data-replay] .replay-print {
+    position: absolute;
+    inset: 0 0 0 18%;
+    opacity: .84;
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
 }
-@keyframes replay-camera {
-    from { transform: scale(1.014); }
-    to { transform: translate(-1.05%, .6%) scale(1.12); }
+[data-replay] .replay-print img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right 45%;
 }
-@keyframes replay-light {
-    0% { transform: translateX(-19%); opacity: 0; }
-    23% { opacity: .84; }
-    70% { opacity: .66; }
-    100% { transform: translateX(25%); opacity: 0; }
+[data-replay] .replay-plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, #10100d52 0%, transparent 30%, #100f0c44 53%, transparent 75%),
+        linear-gradient(0deg, #0b0c0ac9, transparent 20%),
+        linear-gradient(#18171412, #11100c25);
+}
+[data-replay] .replay-plate[data-shot="opening"]::after {
+    background:
+        linear-gradient(90deg, #101511b0, #10151180 32%, transparent 62%),
+        linear-gradient(0deg, #0b100dc9, transparent 20%);
+}
+@media (min-width: 941px) {
+    [data-replay] .replay-plate[data-shot="final"] .replay-print { inset-inline: 21% -5%; }
+}
+[data-replay] .atlas-theatre {
+    position: absolute;
+    inset: 0 29% 0 36%;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+[data-replay] .atlas-theatre::before {
+    content: "";
+    position: absolute;
+    width: calc(var(--orb-size) * 1.22);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #0b1110b5 20%, #1e262055 55%, transparent 69%);
+}
+[data-replay] .atlas-orbit {
+    position: absolute;
+    border: 1px solid rgba(var(--orb-metal), .32);
+    border-radius: 50%;
+}
+[data-replay] .atlas-orbit-wide {
+    width: calc(var(--orb-size) * 1.36);
+    height: calc(var(--orb-size) * .64);
+    transform: rotate(-22deg);
+}
+[data-replay] .atlas-orbit-wide::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--orb-metal));
+    box-shadow: 0 0 10px rgba(var(--orb-metal), .65);
+}
+[data-replay] .atlas-orbit-polar {
+    width: calc(var(--orb-size) * .89);
+    height: calc(var(--orb-size) * 1.08);
+    border-style: dashed;
+    border-color: rgba(var(--orb-metal), .18);
+    transform: rotate(-38deg);
+}
+[data-replay] .atlas-orb {
+    position: relative;
+    width: var(--orb-size);
+    aspect-ratio: 1;
+    pointer-events: auto;
+    touch-action: pan-y;
+    border-radius: 50%;
+}
+[data-replay] .atlas-orb[data-atlas-interactive] { cursor: grab; }
+[data-replay][data-atlas-dragging] .atlas-orb { cursor: grabbing; }
+[data-replay] .atlas-orb:focus-visible { outline: 2px solid #e3ca9b; outline-offset: 3px; }
+[data-replay] .atlas-poster, [data-replay] .atlas-orb canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}
+[data-replay] [data-atlas-ready] .atlas-poster { visibility: hidden; }
+[data-replay] .cover-inside { pointer-events: none; }
+[data-replay] .cover-actions a { pointer-events: auto; }
+[data-replay] .atlas-hint, [data-replay] .atlas-touch-hint { display: none; }
+[data-replay] .atlas-cover:has([data-atlas-interactive]) .atlas-hint { display: inline-block; }
+@media (hover: none), (pointer: coarse) {
+    [data-replay] .atlas-touch-hint { display: inline; }
+    [data-replay] .atlas-hint > .atlas-desktop-hint { display: none; }
 }
 
 /* The chapter rail visually separates playback from the archive below it. */
@@ -177,14 +254,38 @@
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
 }
+@media (min-width: 651px) and (max-width: 940px) {
+    [data-replay] .atlas-cover { --orb-size: clamp(176px, 25vw, 235px); }
+    [data-replay] .atlas-theatre { inset-inline: 39% 24%; }
+    [data-replay] .replay-print { inset-inline-start: 23%; }
+    [data-replay] .replay-print img { object-position: 75% 50%; }
+    [data-replay] .replay-plate[data-shot="final"] img { object-position: 55% 50%; }
+    [data-replay] .cover-copy h1 span { font-size: clamp(42px, 5.6vw, 51px); }
+}
 @media (max-width: 650px) {
-    [data-replay] .replay-art {
-        background-position: 78% top;
-        background-size: auto 88%;
+    [data-replay] .atlas-cover {
+        --orb-size: clamp(150px, 45vw, 235px);
+        --plate-height: calc(var(--orb-size) + 68px);
     }
-    [data-replay] .atlas-cover[data-shot="opening"]::after {
-        background: linear-gradient(0deg, #181410 7%, #181410ed 22%, #1814109c 46%, transparent 80%),
-                    linear-gradient(90deg, #1613109e, transparent 85%);
+    [data-replay] .replay-print {
+        inset: 0 0 auto;
+        height: var(--plate-height);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent 100%);
+    }
+    [data-replay] .replay-print img { object-position: 63% top; }
+    [data-replay] .replay-plate[data-shot="bronze"] img { object-position: 91% top; }
+    [data-replay] .replay-plate[data-shot="opening"] img { object-position: 82% top; }
+    [data-replay] .replay-plate::after, [data-replay] .replay-plate[data-shot="opening"]::after {
+        background: linear-gradient(105deg, #0a0d0b40, transparent 68%);
+    }
+    [data-replay] .atlas-theatre {
+        inset: 16px 42% auto 0;
+        height: var(--orb-size);
+    }
+    [data-replay] .cover-inside {
+        align-items: flex-end;
+        min-height: 0;
+        padding-block: calc(var(--orb-size) + 32px) 45px;
     }
     [data-replay] .replay-controls {
         display: grid;
