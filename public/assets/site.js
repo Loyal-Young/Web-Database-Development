@@ -13,6 +13,19 @@ document.querySelectorAll('[data-chart]').forEach((chart) => {
     });
 });
 const menu = document.querySelector('.menu-toggle');
+const more = document.querySelector('.nav-more');
+if (more) {
+    document.addEventListener('click', (event) => {
+        if (!more.contains(event.target)) more.open = false;
+    });
+    more.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && more.open) {
+            more.open = false;
+            more.querySelector('summary').focus();
+            event.stopPropagation();
+        }
+    });
+}
 if (menu) {
     menu.addEventListener('click', () => {
         const expanded = menu.getAttribute('aria-expanded') === 'true';

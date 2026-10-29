@@ -6,6 +6,9 @@
 function sport_icon(string $name, int $size = 18): string
 {
     $paths = [
+        'chevron'=>'<path d="m5 8 7 7 7-7"/>',
+        'bracket'=>'<path d="M3 3h5v4h4v5h5M3 11h5V7M3 16h5v4h4v-8M3 23h5v-3"/><circle cx="19" cy="12" r="2"/>',
+        'route'=>'<circle cx="5" cy="18" r="2"/><circle cx="18" cy="5" r="2"/><path d="M5 16v-4a4 4 0 0 1 4-4h5m2-2-2 2 2 2"/>',
         'arrow' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
         'diagonal' => '<path d="M5 19 18 6M7 6h11v11"/>',
         'download' => '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
@@ -25,7 +28,7 @@ function sport_icon(string $name, int $size = 18): string
 
 function brand_mark(): string
 {
-    return '<svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="3" fill="#104538"/><path d="m8 27 7-15h5l-7 15zm9 0 7-15h4l-7 15zm8 0 4-9h4l-4 9z" fill="#e9ff68"/></svg>';
+    return '<svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 2 41 8v18c0 8-8 15-17 20C15 41 7 34 7 26V8Z" stroke="currentColor" stroke-width="1.6"/><path d="M24 5.5 38 10v16c0 6.3-6.2 12.5-14 17-7.8-4.5-14-10.7-14-17V10Z" stroke="currentColor" stroke-opacity=".6" stroke-width=".7"/><path d="M15 31V15h3.8l10 13V15h3v18h-4L18 20v11Z" fill="currentColor"/><path d="M18 36h12M19 11h10" stroke="currentColor"/></svg>';
 }
 
 function section_title(string $english, string $title): void

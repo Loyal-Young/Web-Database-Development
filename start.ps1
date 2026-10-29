@@ -1,5 +1,5 @@
 param(
-    [ValidateRange(1024,65535)][int]$Port = 8260,
+    [ValidateRange(1024,65535)][int]$Port = 8280,
     [switch]$NoBrowser
 )
 $ErrorActionPreference = 'Stop'
