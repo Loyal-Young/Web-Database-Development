@@ -6,10 +6,14 @@ if (!$games): ?>
     <h1>淘汰赛图谱</h1><p>尚无淘汰赛场次。</p>
 <?php return; endif;
 $fixtureUrl = static fn($n) => url('bracket',['match'=>$n]);
-$renderCard = static function (array $game) use ($selected,$fixtureUrl): void {
+$renderCard = static function (array $game, string $activeId = '') use ($selected,$fixtureUrl,$fullOpeningRound): void {
     $active = $game['number'] === $selected['number'];
+    $href = $fixtureUrl($game['number']);
+    if ($fullOpeningRound && $game['stage_id'] === $selected['stage_id']) {
+        $href .= '#bk-detail';
+    }
     ?>
-    <a class="bk-game<?= $active ? ' bk-selected' : '' ?>" href="<?= h($fixtureUrl($game['number'])) ?>" <?= $active ? 'aria-current="true"' : '' ?> data-bk-teams="<?= h($game['home_code'].' '.$game['away_code']) ?>">
+    <a class="bk-game<?= $active ? ' bk-selected' : '' ?>" href="<?= h($href) ?>" <?php if ($active && $activeId): ?>id="<?= h($activeId) ?>"<?php endif ?> <?= $active ? 'aria-current="true"' : '' ?> data-bk-teams="<?= h($game['home_code'].' '.$game['away_code']) ?>">
         <span class="bk-game-meta"><span>M<?= h(str_pad((string)$game['number'],3,'0',STR_PAD_LEFT)) ?></span><time datetime="<?= h($game['match_date']) ?>"><?= h(str_replace('-','.',substr($game['match_date'],5))) ?></time></span>
         <?php foreach (['home','away'] as $side): $won = $game['winner_side'] === $side; ?>
         <span class="bk-team-row <?= $won ? 'bk-winner' : '' ?>">
@@ -21,6 +25,11 @@ $renderCard = static function (array $game) use ($selected,$fixtureUrl): void {
     </a>
 <?php };
 $penaltyCount = count(array_filter($games,static fn($g) => $g['home_penalties'] !== null));
+$selectedLabel = 'M'.str_pad((string)$selected['number'],3,'0',STR_PAD_LEFT);
+if ($fullOpeningRound) {
+    $openingRound = $rounds[$selected['stage_id']];
+    $teamCount = count(array_unique(array_merge(array_column($openingRound,'home_code'), array_column($openingRound,'away_code'))));
+}
 ?>
 <section class="bk-page" aria-labelledby="bk-title">
     <header class="bk-heading">
@@ -44,34 +53,47 @@ $penaltyCount = count(array_filter($games,static fn($g) => $g['home_penalties'] 
             <button type="submit">查看</button>
         </form>
     </div>
-    <div class="bk-board">
+    <div class="bk-board" id="bk-board">
         <div class="bk-board-title">
-            <h2 class="bk-desktop-heading"><?= h($columns[0][0]['stage']) ?><span aria-hidden="true">→</span><?= h($columns[count($columns)-1][0]['stage']) ?></h2>
+            <?php if ($fullOpeningRound): ?>
+            <div class="bk-overview-heading"><h2><?= h($selected['stage']) ?></h2><p><?= h(count($openingRound)) ?> 场比赛 · <?= h($teamCount) ?> 支球队</p></div>
+            <div class="bk-overview-jumps">
+                <a class="bk-board-note bk-jump-tree" href="#bk-current-tree"><i></i>定位 <?= h($selectedLabel) ?></a>
+                <a class="bk-board-note bk-jump-list" href="#bk-current-list"><i></i>定位 <?= h($selectedLabel) ?></a>
+                <a href="#bk-detail">场次详情 ↓</a>
+            </div>
+            <?php else: ?>
+            <h2 class="bk-desktop-heading"><?= h($columns[0][0]['stage']) ?><?php if (count($columns)>1): ?><span aria-hidden="true">→</span><?= h($columns[count($columns)-1][0]['stage']) ?><?php endif ?></h2>
             <h2 class="bk-mobile-heading"><?php if ($selected['home_previous']): ?><?= h($games[$selected['home_previous']]['stage']) ?><span aria-hidden="true">→</span><?php endif ?><?= h($selected['stage']) ?></h2>
-            <span class="bk-board-note"><i></i>当前场次 M<?= h(str_pad((string)$selected['number'],3,'0',STR_PAD_LEFT)) ?></span>
+            <span class="bk-board-note"><i></i>当前场次 <?= h($selectedLabel) ?></span>
+            <?php endif ?>
         </div>
-        <div class="bk-tree">
+        <div class="bk-tree" style="--bk-columns:<?= count($columns) ?>">
             <?php foreach ($columns as $i=>$round): ?>
             <div class="bk-round <?= $i===0 ? 'bk-first' : '' ?> <?= $i === count($columns)-1 ? 'bk-last' : '' ?>">
                 <h3><?= h($round[0]['stage']) ?></h3>
                 <div class="bk-slots" style="--bk-count:<?= count($round) ?>">
-                    <?php foreach ($round as $game): ?><div class="bk-slot"><?php $renderCard($game); ?></div><?php endforeach ?>
+                    <?php foreach ($round as $game): ?><div class="bk-slot"><?php $renderCard($game,'bk-current-tree'); ?></div><?php endforeach ?>
                 </div>
             </div>
             <?php endforeach ?>
         </div>
         <div class="bk-mobile-tree">
+            <?php if ($fullOpeningRound): ?>
+                <div class="bk-mobile-all"><?php foreach ($openingRound as $game) { $renderCard($game,'bk-current-list'); } ?></div>
+            <?php else: ?>
             <?php if ($selected['home_previous']): ?>
                 <h3>晋级来源<span><?= h($games[$selected['home_previous']]['stage']) ?></span></h3>
                 <div class="bk-mobile-feeds"><?php $renderCard($games[$selected['home_previous']]); $renderCard($games[$selected['away_previous']]); ?></div>
             <?php endif ?>
             <h3>当前场次<span><?= h($selected['stage']) ?></span></h3>
             <?php $renderCard($selected); ?>
+            <?php endif ?>
         </div>
         <?php if ($selected['stage_id'] === 6): ?><p class="bk-branch-note">季军赛的两支球队来自两场半决赛的负方。</p><?php endif ?>
     </div>
-    <section class="bk-inspector" aria-label="当前比赛详情">
-        <div class="bk-inspector-heading"><span class="bk-eyebrow">MATCH <?= h(str_pad((string)$selected['number'],3,'0',STR_PAD_LEFT)) ?></span><h2><?= h($selected['stage']) ?>场次档案</h2><p><?= h($selected['match_date'].' · '.$selected['kickoff']) ?> 当地时间</p><p><?= h($selected['venue']) ?></p></div>
+    <section class="bk-inspector" id="bk-detail" aria-label="当前比赛详情" tabindex="-1">
+        <div class="bk-inspector-heading"><span class="bk-eyebrow">MATCH <?= h(str_pad((string)$selected['number'],3,'0',STR_PAD_LEFT)) ?></span><h2><?= h($selected['stage']) ?>场次档案</h2><p><?= h($selected['match_date'].' · '.$selected['kickoff']) ?> 当地时间</p><p><?= h($selected['venue']) ?></p><?php if ($fullOpeningRound): ?><a class="bk-back" href="#bk-board">返回全轮对阵 ↑</a><?php endif ?></div>
         <div class="bk-paths">
         <?php foreach (['home','away'] as $side):
             $won = $selected['winner_side'] === $side;

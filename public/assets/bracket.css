@@ -34,7 +34,13 @@
 .bk-board-title h2 span { display: inline-block; padding-inline: .55em; color: var(--bk-gold); }
 .bk-board-note { display: inline-flex; align-items: center; gap: 8px; color: #d4c6aa; white-space: nowrap; font-size: 12px; }
 .bk-board-note i { width: 8px; height: 8px; background: #ecd4a6; }
-.bk-tree { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--bk-gap); }
+.bk-tree { display: grid; grid-template-columns: repeat(var(--bk-columns,3),minmax(0,1fr)); gap: var(--bk-gap); }
+.bk-overview-heading p { margin: 4px 0 0; color: #d2c9b8; font-size: 13px; }
+.bk-overview-jumps { display: flex; align-items: center; gap: 16px; }
+.bk-overview-jumps a { color: #ead5af; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.bk-overview-jumps .bk-jump-list { display: none; }
+.bk-back { display: inline-block; margin-top: 12px; color: #725229; font-size: 13px; text-underline-offset: 3px; }
+.bk-board, .bk-inspector, .bk-game[id] { scroll-margin-top: 18px; }
 .bk-round { min-width: 0; display: flex; flex-direction: column; }
 .bk-round h3, .bk-mobile-tree h3 { margin: 0; padding: 0 0 11px; color: #d2c9b8; font-size: 12px; font-weight: 500; border-bottom: 1px solid #4a4940; }
 .bk-slots { flex: 1; display: grid; grid-template-rows: repeat(var(--bk-count), minmax(0,1fr)); }
@@ -103,6 +109,11 @@
     .bk-desktop-heading { display:none; }
     .bk-mobile-heading { display:block; }
     .bk-mobile-tree { display:block; }
+    .bk-overview-jumps .bk-jump-tree { display:none; }
+    .bk-overview-jumps .bk-jump-list { display:inline-flex; }
+    .bk-mobile-all { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr)); gap:8px; }
+    .bk-mobile-all .bk-team-row { grid-template-columns:minmax(0,1fr) auto; }
+    .bk-mobile-all .bk-code { display:none; }
     .bk-mobile-tree h3 { margin-bottom: 8px; padding-bottom:5px; font-size:12px; }
     .bk-mobile-tree h3 span { float:right; font-size:11px; color:#baae94; }
     .bk-mobile-feeds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:15px; }
