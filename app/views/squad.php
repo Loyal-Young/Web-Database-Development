@@ -46,6 +46,7 @@ $squadStatus = $statusLabels[$squadStatus] ?? $squadStatus;
             <div class="squad-section-heading"><div><span class="squad-eyebrow">SQUAD LIST</span><h2 id="<?= $squadUid ?>-roster-title">球员名册</h2></div><?php if (!empty($squad['coach'])): ?><div class="squad-coach"><span>主教练</span><strong><?= h($squad['coach']) ?></strong></div><?php endif ?></div>
             <?php if ($players): ?>
             <p class="squad-roster-note"><?= $squadStatus ? h($squadStatus).' · ' : '' ?>非单场首发。球员姓名保留官方拼写，俱乐部以报名名单为准。</p>
+            <?php if (array_filter($players, static fn($player) => !empty($player['photo']))): ?><p class="squad-photo-note">点击球员头像可放大查看照片。</p><?php endif ?>
             <div class="squad-tools" hidden>
                 <label class="squad-search" for="<?= $squadUid ?>-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="squad-sr">搜索球员、号码或俱乐部</span><input id="<?= $squadUid ?>-search" type="search" data-squad-search placeholder="搜索球员、号码或俱乐部" autocomplete="off" maxlength="100"></label>
                 <div class="squad-positions" role="group" aria-label="按球员位置筛选"><button type="button" data-squad-position="all" aria-pressed="true">全部</button><?php foreach ($positions as $key=>$label): if (!$groups[$key]) continue; ?><button type="button" data-squad-position="<?= $key ?>" aria-pressed="false"><?= h($label) ?><span><?= count($groups[$key]) ?></span></button><?php endforeach ?></div>
@@ -57,7 +58,14 @@ $squadStatus = $statusLabels[$squadStatus] ?? $squadStatus;
                     <ul>
                     <?php foreach ($entries as $player): ?>
                         <li class="squad-player" data-squad-player data-position="<?= $position ?>" data-search="<?= h(($player['number'] ?? '').' '.$player['name'].' '.($player['club'] ?? '')) ?>">
-                            <span class="squad-shirt" aria-label="<?= isset($player['number']) ? h('球衣号码 '.$player['number']) : '号码未收录' ?>"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m16 5-11 7 5 11 6-3v23h24V20l6 3 5-11-11-7-7 5h-10Z" transform="translate(-4) scale(.98 1)" stroke="currentColor"/></svg><b><?= isset($player['number']) ? h($player['number']) : '—' ?></b></span>
+                            <span class="squad-portrait" data-player-photo-slot>
+                                <span class="squad-shirt" data-player-photo-fallback tabindex="-1" <?= !empty($player['photo']) ? 'aria-hidden="true"' : '' ?> aria-label="<?= isset($player['number']) ? h('球衣号码 '.$player['number']) : '号码未收录' ?>"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m16 5-11 7 5 11 6-3v23h24V20l6 3 5-11-11-7-7 5h-10Z" transform="translate(-4) scale(.98 1)" stroke="currentColor"/></svg><b><?= isset($player['number']) ? h($player['number']) : '—' ?></b></span>
+                                <?php if (!empty($player['photo'])): ?>
+                                <a class="squad-photo-link" href="<?= h($player['photo']) ?>" data-player-photo data-photo-name="<?= h($player['name']) ?>" data-photo-meta="<?= h($nation['name'].' · '.(isset($player['number']) ? $player['number'].' 号 · ' : '').$positions[$position]) ?>" data-photo-source="<?= h($player['photo_source'] ?? '') ?>" data-photo-credit="<?= h($player['photo_credit'] ?? '') ?>" data-photo-caption="<?= h($player['photo_caption'] ?? '') ?>" aria-label="<?= h('放大查看'.$player['name'].'的球员照片') ?>">
+                                    <img data-player-thumb src="<?= h($player['photo']) ?>" alt="<?= h($player['name'].'球员照片') ?>" width="52" height="78" loading="lazy" decoding="async"><b class="squad-photo-number" aria-label="球衣号码"><?= isset($player['number']) ? h($player['number']) : '—' ?></b><span class="squad-photo-expand" aria-hidden="true">↗</span>
+                                </a>
+                                <?php endif ?>
+                            </span>
                             <span class="squad-player-identity"><strong><?= h($player['name']) ?></strong><span><?= h($player['club'] ?: '原名单未注明俱乐部') ?></span></span>
                             <span class="squad-player-position"><?= h($position === 'UNK' ? '—' : $position) ?></span>
                         </li>

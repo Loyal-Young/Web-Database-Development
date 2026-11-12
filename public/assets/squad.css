@@ -71,6 +71,31 @@
 .squad-shirt { position: relative; display: inline-flex; width: 37px; height: 38px; align-items: center; justify-content: center; flex: 0 0 auto; color: #a9926d; }
 .squad-shirt svg { position: absolute; inset: 0; height: 100%; width: 100%; opacity: .7; }
 .squad-shirt b { position: relative; padding-top: 3px; font: 550 12px/1 var(--mono); color: #5b472a; }
+.squad-portrait { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 60px; flex: 0 0 52px; }
+.squad-photo-link { position: absolute; inset: 0; display: block; overflow: hidden; background: radial-gradient(ellipse at 50% 10%, #625743, #292820 85%); border: 1px solid #9b845f; border-radius: 2px; color: #fff4df; }
+.squad-photo-link img { display: block; width: 100%; height: auto; max-width: none; transform: scale(2.2); transform-origin: center top; }
+.squad-photo-number { position: absolute; inset: auto auto 0 0; min-width: 22px; padding: 3px 4px; color: #f6e1ba; background: #24211deb; font: 600 10px/1 var(--mono); text-align: center; }
+.squad-photo-expand { position: absolute; right: 3px; bottom: 2px; font-size: 11px; text-shadow: 0 1px 3px #000; }
+.squad-photo-link:hover { border-color: #b4833e; box-shadow: 0 0 0 2px #b4833e33; }
+.squad-photo-link:focus-visible { outline: 2px solid #a17435; outline-offset: 3px; }
+.squad-photo-note { margin-top: 4px; color: #967342; font-size: 10px; }
+.player-photo-dialog { width: min(620px,calc(100% - 32px)); max-width: 100%; max-height: calc(100% - 32px); max-height: calc(100dvh - 32px); padding: 0; margin: auto; overflow: auto; overscroll-behavior: contain; border: 1px solid #826c49; color: #f1e5d3; background: #22221d; box-shadow: 0 24px 100px #0009; }
+.player-photo-dialog::backdrop { background: #11110ee8; backdrop-filter: blur(6px); }
+.player-photo-dialog[open] { animation: squad-fade-in .16s ease-out; }
+.player-photo-dialog [hidden] { display: none !important; }
+.player-photo-toolbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 20px; border-bottom: 1px solid #66563d; background: #22221df5; }
+.player-photo-toolbar > span { color: #c3a777; font: 10px var(--mono); letter-spacing: .15em; }
+.player-photo-figure { margin: 0; }
+.player-photo-stage { display: flex; align-items: center; justify-content: center; position: relative; min-height: 180px; height: min(60vh,570px); height: min(60dvh,570px); background: radial-gradient(ellipse at 50% 30%,#57513f 0%,#2f3028 45%,#20211c 90%); }
+.player-photo-stage img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.player-photo-stage p { padding: 30px; color: #c0ae8f; font-size: 13px; text-align: center; }
+.player-photo-details { padding: 20px 25px 24px; }
+.player-photo-details > p:first-child { color: #d2b686; font-size: 11px; letter-spacing: .04em; }
+.player-photo-details h2 { margin-top: 7px; font: 600 clamp(21px,3vw,30px)/1.3 var(--sans); color: #fbf0dd; overflow-wrap: anywhere; }
+.player-photo-caption { margin-top: 12px; color: #c4b8a4; font-size: 11px; line-height: 1.65; }
+.player-photo-source { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; border-top: 1px solid #564b39; margin-top: 17px; padding-top: 12px; color: #b4a68e; font-size: 10px; overflow-wrap: anywhere; }
+.player-photo-source a { color: #d9bb85; text-decoration: underline; text-underline-offset: 3px; }
+.player-photo-dialog :focus-visible { outline: 2px solid #e0b46f; outline-offset: 3px; }
 .squad-player-identity { min-width: 0; flex: 1 1 auto; }
 .squad-player-identity > strong { display: block; font: 600 14px/1.5 var(--sans); color: #2e2b25; }
 .squad-player-identity > span { display: block; margin-top: 2px; color: #847867; font-size: 11px; }
@@ -145,5 +170,9 @@
     .squad-fixture-score { font-size: 20px; }
     .page-squad #main { width: 100%; padding-block: 0; }
     .page-squad #main > .squad-profile { border: 0; }
+    .player-photo-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
+    .player-photo-toolbar { padding-inline: 15px; }
+    .player-photo-details { padding: 17px 18px 20px; }
+    .player-photo-stage { height: min(55dvh,490px); }
 }
-@media (prefers-reduced-motion: reduce) { .squad-dialog[open], .squad-dialog::backdrop, .squad-loading::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .squad-dialog[open], .squad-dialog::backdrop, .squad-loading::before, .player-photo-dialog[open] { animation: none; } }

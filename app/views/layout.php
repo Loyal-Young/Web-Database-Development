@@ -58,5 +58,12 @@ $pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中
     <div class="squad-dialog-toolbar"><p id="squad-dialog-title">球队档案</p><button class="squad-close" data-squad-close type="button" aria-label="关闭球队档案"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button></div>
     <div class="squad-dialog-content" data-squad-content></div>
 </dialog>
+<dialog class="player-photo-dialog" id="player-photo-dialog" aria-labelledby="player-photo-title">
+    <div class="player-photo-toolbar"><span>PLAYER PORTRAIT</span><button class="squad-close" data-player-photo-close type="button" aria-label="关闭球员照片"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button></div>
+    <figure class="player-photo-figure">
+        <div class="player-photo-stage" data-player-photo-stage><img data-player-photo-full alt="" hidden><p data-player-photo-status role="status">正在载入照片…</p></div>
+        <figcaption class="player-photo-details"><p data-player-photo-meta></p><h2 id="player-photo-title">球员照片</h2><p class="player-photo-caption" data-player-photo-caption hidden></p><div class="player-photo-source"><span data-player-photo-credit></span><a data-player-photo-source target="_blank" rel="noopener noreferrer" hidden>查看照片来源 ↗</a></div></figcaption>
+    </figure>
+</dialog>
 </body>
 </html>

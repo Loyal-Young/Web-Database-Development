@@ -2,9 +2,26 @@
 (() => {
     'use strict';
     const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
+    const photoDialog = document.getElementById('player-photo-dialog');
+    const usePhotoDialog = photoDialog && typeof photoDialog.showModal === 'function';
+    function disablePhoto(link) {
+        if (!link) return;
+        const focused = document.activeElement === link;
+        link.hidden = true;
+        link.removeAttribute('href');
+        link.removeAttribute('data-player-photo');
+        const fallback = link.closest('[data-player-photo-slot]')?.querySelector('[data-player-photo-fallback]');
+        fallback?.removeAttribute('aria-hidden');
+        fallback?.setAttribute('title', '照片暂时无法显示');
+        if (focused) fallback?.focus({ preventScroll: true });
+    }
     function enhanceProfile(profile) {
         if (profile.dataset.squadReady) return;
         profile.dataset.squadReady = 'true';
+        profile.querySelectorAll('[data-player-thumb]').forEach(image => {
+            image.addEventListener('error', () => disablePhoto(image.closest('[data-player-photo]')), { once: true });
+            if (image.complete && !image.naturalWidth) disablePhoto(image.closest('[data-player-photo]'));
+        });
         const tabs = profile.querySelector('.squad-tabs');
         const sections = [...profile.querySelectorAll('[data-squad-section]')];
         const selectSection = value => {
@@ -58,8 +75,10 @@
     let sequence = 0;
     let savedOverflow = '';
     let savedPadding = '';
+    let pageLocks = 0;
     let pointerOnBackdrop = false;
     const lockPage = () => {
+        if (pageLocks++ > 0) return;
         savedOverflow = document.body.style.overflow;
         savedPadding = document.body.style.paddingRight;
         const gutter = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
@@ -67,9 +86,108 @@
         document.body.style.overflow = 'hidden';
     };
     const unlockPage = () => {
+        if (pageLocks === 0 || --pageLocks > 0) return;
         document.body.style.overflow = savedOverflow;
         document.body.style.paddingRight = savedPadding;
     };
+    const trapFocus = (modal, closeButton, event) => {
+        const focusable = [...modal.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].filter(element => {
+            if (element.tabIndex < 0 || element.matches(':disabled') || element.closest('[hidden], [inert]')) return false;
+            return element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
+        });
+        const first = focusable[0] || closeButton;
+        const last = focusable[focusable.length - 1] || closeButton;
+        const active = document.activeElement;
+        if (!focusable.includes(active) || (event.shiftKey && active === first) || (!event.shiftKey && active === last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        }
+    };
+    if (usePhotoDialog) {
+        const photoClose = photoDialog.querySelector('[data-player-photo-close]');
+        const photoStage = photoDialog.querySelector('[data-player-photo-stage]');
+        const photoStatus = photoDialog.querySelector('[data-player-photo-status]');
+        let photoOpener = null;
+        let photoSequence = 0;
+        let photoPointerOutside = false;
+        document.addEventListener('click', event => {
+            const link = event.target.closest('a[data-player-photo]');
+            if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+            const href = new URL(link.href, window.location.href);
+            if (href.origin !== window.location.origin || !/\/assets\/players\/[A-Za-z0-9._-]+\.(?:webp|png|jpe?g)$/i.test(href.pathname)) return;
+            if (!photoDialog.open) {
+                try { photoDialog.showModal(); } catch { return; }
+                lockPage();
+            }
+            event.preventDefault();
+            photoOpener = link;
+            photoClose.focus({ preventScroll: true });
+            photoDialog.scrollTop = 0;
+            photoDialog.querySelector('#player-photo-title').textContent = link.dataset.photoName || '球员照片';
+            photoDialog.querySelector('[data-player-photo-meta]').textContent = link.dataset.photoMeta || '';
+            photoDialog.querySelector('[data-player-photo-credit]').textContent = link.dataset.photoCredit || '';
+            const caption = photoDialog.querySelector('[data-player-photo-caption]');
+            caption.textContent = link.dataset.photoCaption || '';
+            caption.hidden = !caption.textContent;
+            const source = photoDialog.querySelector('[data-player-photo-source]');
+            source.removeAttribute('href');
+            source.hidden = true;
+            try {
+                const sourceUrl = new URL(link.dataset.photoSource);
+                if (['https:', 'http:'].includes(sourceUrl.protocol)) {
+                    source.href = sourceUrl.href;
+                    source.hidden = false;
+                }
+            } catch { /* A missing source stays hidden. */ }
+            const current = ++photoSequence;
+            const fullImage = new Image();
+            fullImage.dataset.playerPhotoFull = '';
+            fullImage.alt = `${link.dataset.photoName || '球员'}的官方照片`;
+            fullImage.decoding = 'async';
+            fullImage.hidden = true;
+            photoStage.querySelector('[data-player-photo-full]').replaceWith(fullImage);
+            photoStatus.textContent = '正在载入照片…';
+            photoStatus.hidden = false;
+            photoStage.setAttribute('aria-busy', 'true');
+            fullImage.onload = () => {
+                if (current !== photoSequence || !photoDialog.open) return;
+                fullImage.hidden = false;
+                photoStatus.hidden = true;
+                photoStage.removeAttribute('aria-busy');
+            };
+            fullImage.onerror = () => {
+                if (current !== photoSequence || !photoDialog.open) return;
+                photoStatus.textContent = '照片暂时无法显示，请关闭后继续查看球员资料。';
+                photoStage.removeAttribute('aria-busy');
+                disablePhoto(link);
+            };
+            fullImage.src = href.href;
+        });
+        photoClose.addEventListener('click', () => photoDialog.close());
+        document.addEventListener('keydown', event => {
+            if (photoDialog.open && event.key === 'Tab') trapFocus(photoDialog, photoClose, event);
+        });
+        const outsidePhoto = event => {
+            const box = photoDialog.getBoundingClientRect();
+            return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+        };
+        photoDialog.addEventListener('pointerdown', event => { photoPointerOutside = event.target === photoDialog && outsidePhoto(event); });
+        photoDialog.addEventListener('click', event => {
+            if (photoPointerOutside && event.target === photoDialog && outsidePhoto(event)) photoDialog.close();
+            photoPointerOutside = false;
+        });
+        photoDialog.addEventListener('close', () => {
+            photoSequence++;
+            unlockPage();
+            photoStage.removeAttribute('aria-busy');
+            if (photoOpener?.isConnected) {
+                const target = photoOpener.hidden ? photoOpener.closest('[data-player-photo-slot]')?.querySelector('[data-player-photo-fallback]') : photoOpener;
+                // A parent closed by navigation must not receive focus behind the page.
+                if (target?.getClientRects().length) target.focus({ preventScroll: true });
+            }
+            photoOpener = null;
+        });
+    }
     const makeMessage = (className, text) => {
         const message = document.createElement('div');
         message.className = className;
@@ -137,18 +255,8 @@
     close.addEventListener('click', () => dialog.close());
     // Keep keyboard navigation inside the open panel, including the loading/error states.
     document.addEventListener('keydown', event => {
-        if (!dialog.open || event.key !== 'Tab') return;
-        const focusable = [...dialog.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].filter(element => {
-            if (element.tabIndex < 0 || element.matches(':disabled') || element.closest('[hidden], [inert]')) return false;
-            return element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
-        });
-        const first = focusable[0] || close;
-        const last = focusable[focusable.length - 1] || close;
-        const active = document.activeElement;
-        if (!focusable.includes(active) || (event.shiftKey && active === first) || (!event.shiftKey && active === last)) {
-            event.preventDefault();
-            (event.shiftKey ? last : first).focus();
-        }
+        if (!dialog.open || photoDialog?.open || event.key !== 'Tab') return;
+        trapFocus(dialog, close, event);
     });
     const outside = event => {
         const box = dialog.getBoundingClientRect();
@@ -160,6 +268,7 @@
         pointerOnBackdrop = false;
     });
     dialog.addEventListener('close', () => {
+        if (photoDialog?.open) photoDialog.close();
         sequence++;
         controller?.abort();
         unlockPage();
