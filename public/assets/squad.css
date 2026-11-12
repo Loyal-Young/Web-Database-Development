@@ -1,0 +1,149 @@
+/* 北美看台 · 球队档案与可访问的侧栏面板。 */
+.squad-dialog { color: var(--ink); background: var(--paper); padding: 0; border: 0; border-left: 1px solid #988268; width: min(740px,100%); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; margin: 0 0 0 auto; overflow: hidden; box-shadow: -22px 0 90px #0005; }
+.squad-dialog[open] { display: flex; flex-direction: column; animation: squad-slide-in .26s cubic-bezier(.2,.7,.3,1); }
+.squad-dialog::backdrop { background: #10100ec2; backdrop-filter: blur(3px); animation: squad-fade-in .26s ease-out; }
+.squad-dialog-toolbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 10px 28px; color: #e1d5c4; background: #1e1d1a; border-bottom: 1px solid #4a4237; }
+.squad-dialog-toolbar p { font-size: 12px; letter-spacing: .06em; }
+.squad-close { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid #6a5d4a; border-radius: 50%; color: #f0dfc2; background: transparent; }
+.squad-close:hover { background: #403628; border-color: #b89b72; }
+.squad-dialog-content { overflow: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; scrollbar-color: #a8906d #ece5d8; }
+.squad-dialog-content:focus { outline-offset: -3px; }
+.squad-loading, .squad-error { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 17px; padding: 32px; text-align: center; color: #6a5b45; }
+.squad-loading::before { content: ''; width: 27px; height: 27px; border: 2px solid #d9cdb9; border-top-color: #947044; border-radius: 50%; animation: squad-spin .8s linear infinite; }
+.squad-error-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.squad-error button { padding: 8px 20px; background: #24211d; color: #f1dfc0; border: 1px solid #24211d; }
+.squad-error a { font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.squad-profile { --sq-dark: #20211c; --sq-gold: #d7b581; --sq-line: #d8d0c1; color: #28251f; background: #f6f2e9; overflow-wrap: anywhere; }
+.squad-profile [hidden] { display: none !important; }
+.page-squad #main { padding-block: 42px 60px; }
+.page-squad #main > .squad-profile { max-width: 1000px; margin-inline: auto; border: 1px solid #d5cbb9; }
+.squad-hero { position: relative; isolation: isolate; overflow: hidden; color: #f7eddf; background: var(--sq-dark); padding: 27px 36px 0; border-bottom: 3px solid #cba66d; }
+.squad-hero::after { content: ''; position: absolute; z-index: -1; width: 370px; height: 370px; border: 1px solid #b1925b1f; border-radius: 50%; right: -40px; top: -110px; box-shadow: 0 0 0 24px #0000,0 0 0 25px #b1925b12,0 0 0 60px #0000,0 0 0 61px #b1925b0c; pointer-events: none; }
+.squad-watermark { position: absolute; z-index: -1; top: 35px; right: 11px; font: italic 500 170px/1 var(--display); letter-spacing: -.08em; color: #bba17b0d; pointer-events: none; }
+.squad-kicker { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #bba98c; font: 11px/1.5 var(--mono); letter-spacing: .2em; }
+.squad-kicker span:last-child { border: 1px solid #6c5d43; padding: 2px 7px; font-size: 10px; }
+.squad-identity { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0 28px; }
+.squad-codeline { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; color: #d6bc94; font-size: 11px; letter-spacing: .07em; }
+.squad-codeline span:first-child { font: 600 12px/1.4 var(--mono); letter-spacing: .12em; }
+.squad-codeline i { height: 9px; width: 1px; background: #9c8663; }
+.squad-identity h1 { margin-top: 9px; font: 500 clamp(30px,4vw,45px)/1.3 var(--serif); letter-spacing: .02em; }
+.squad-finish { margin-top: 13px; color: #bcb3a6; font-size: 11px; }
+.squad-finish > span { display: inline-block; margin-right: 10px; color: #f1d09c; border: 1px solid #7c6646; padding: 2px 8px; }
+.squad-crest { width: 72px; height: 92px; flex: 0 0 auto; color: #d0ac72; opacity: .9; }
+.squad-hero-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; border-top: 1px solid #61513a; padding: 17px 0 20px; }
+.squad-hero-stats > div { padding-inline: 20px; border-left: 1px solid #4b4437; }
+.squad-hero-stats > div:first-child { padding-left: 0; border: 0; }
+.squad-hero-stats dt { color: #bdb3a3; font-size: 11px; }
+.squad-hero-stats dd { margin: 4px 0 0; font: 400 30px/1.25 var(--display); font-variant-numeric: tabular-nums; color: #f2dfbc; }
+.squad-hero-stats dd small { margin-left: 7px; font: 11px var(--sans); color: #bdb3a3; }
+.squad-hero-stats dd i { margin-inline: 9px; font-size: 20px; font-style: normal; color: #948164; }
+.squad-content { padding: 0 36px; }
+.squad-tabs { display: flex; align-items: stretch; gap: 28px; border-bottom: 1px solid var(--sq-line); }
+.squad-tabs button { color: #796c5c; background: none; border: 0; border-bottom: 2px solid transparent; padding: 18px 0 15px; margin-bottom: -1px; font-size: 14px; }
+.squad-tabs button[aria-pressed="true"] { color: #593b1c; border-color: #9c743e; font-weight: 650; }
+.squad-tabs button span { font: 10px var(--mono); color: #8a765b; padding-left: 4px; }
+.squad-section { padding-block: 27px 25px; }
+.squad-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.squad-eyebrow { display: block; font: 9px/1.5 var(--mono); letter-spacing: .14em; color: #9b7a50; }
+.squad-section-heading h2 { font: 600 24px/1.4 var(--serif); margin-top: 3px; }
+.squad-coach { max-width: 50%; text-align: right; }
+.squad-coach span { display: block; color: #8a7c68; font-size: 10px; }
+.squad-coach strong { font-size: 12px; font-weight: 550; }
+.squad-roster-note { margin-top: 12px; color: #7d715f; font-size: 11px; line-height: 1.8; }
+.squad-tools { padding-block: 19px 4px; }
+.squad-profile .squad-search { display: flex; flex-direction: row; align-items: center; gap: 10px; height: 44px; background: #fffdf7; border: 1px solid #cfc4b2; padding: 0 13px; color: #917a5a; }
+.squad-search > svg { flex: 0 0 17px; }
+.squad-search:focus-within { outline: 2px solid #b9915e; outline-offset: 1px; }
+.squad-profile .squad-search input { min-width: 0; width: 100%; height: 42px; padding: 11px 0; outline: none; border: 0; background: transparent; color: #302a22; font-size: 12px; }
+.squad-search input::placeholder { color: #8c8172; }
+.squad-positions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+.squad-positions button { padding: 5px 11px; border: 1px solid #d8cdbb; background: transparent; color: #6b5c47; font-size: 11px; line-height: 1.6; }
+.squad-positions button span { font: 9px var(--mono); margin-left: 5px; opacity: .7; }
+.squad-positions button[aria-pressed="true"] { color: #f6e4c5; background: #292a23; border-color: #292a23; }
+.squad-positions button:hover { border-color: #9c7d51; }
+.squad-player-group { margin-top: 23px; }
+.squad-player-group h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #b5a48b; font-size: 12px; font-weight: 650; color: #5c4930; }
+.squad-player-group h3 small { font: 9px var(--mono); letter-spacing: .08em; margin-left: 8px; color: #9b8970; }
+.squad-player-group h3 b { font: 10px var(--mono); font-weight: 500; color: #9b8970; }
+.squad-player-group ul { padding: 0; margin: 0; list-style: none; }
+.squad-player { display: flex; align-items: center; gap: 15px; min-height: 73px; padding: 11px 3px; border-bottom: 1px solid #e3dbcd; }
+.squad-player:last-child { border-bottom: 0; }
+.squad-shirt { position: relative; display: inline-flex; width: 37px; height: 38px; align-items: center; justify-content: center; flex: 0 0 auto; color: #a9926d; }
+.squad-shirt svg { position: absolute; inset: 0; height: 100%; width: 100%; opacity: .7; }
+.squad-shirt b { position: relative; padding-top: 3px; font: 550 12px/1 var(--mono); color: #5b472a; }
+.squad-player-identity { min-width: 0; flex: 1 1 auto; }
+.squad-player-identity > strong { display: block; font: 600 14px/1.5 var(--sans); color: #2e2b25; }
+.squad-player-identity > span { display: block; margin-top: 2px; color: #847867; font-size: 11px; }
+.squad-player-position { flex: 0 0 auto; font: 10px var(--mono); color: #a08c6d; letter-spacing: .04em; }
+.squad-showing { margin-top: 22px; color: #8d7d67; font-size: 10px; }
+.squad-filter-empty, .squad-empty { padding: 38px 14px; text-align: center; color: #89775d; font-size: 13px; }
+.squad-empty > span { display: block; color: #baa787; font: 44px var(--display); }
+.squad-empty h3 { color: #62513b; font-size: 16px; font-weight: 500; }
+.squad-empty p { max-width: 370px; margin: 12px auto 0; font-size: 12px; line-height: 1.9; }
+.squad-overview { border-top: 1px solid var(--sq-line); }
+.squad-profile[data-squad-ready] .squad-overview { border-top: 0; }
+.squad-result-label { border: 1px solid #c2ad8d; color: #7f5d2f; padding: 4px 11px; font-size: 11px; }
+.squad-description { margin-top: 18px; color: #756650; font-size: 13px; line-height: 1.9; }
+.squad-record { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 22px 0 8px; padding: 20px 0; background: #ede6d8; }
+.squad-record > div { text-align: center; border-right: 1px solid #d8ccb7; }
+.squad-record > div:last-child { border: 0; }
+.squad-record dt { color: #8b7b63; font-size: 11px; }
+.squad-record dd { margin: 4px 0 0; color: #584528; font: 29px/1.2 var(--display); }
+.squad-record-note { color: #91836f; font-size: 10px; }
+.squad-fixtures-heading { display: flex; justify-content: space-between; gap: 12px; margin: 30px 0 9px; padding-bottom: 9px; border-bottom: 1px solid #c7b89f; }
+.squad-fixtures-heading h3 { color: #655035; font-size: 13px; font-weight: 600; }
+.squad-fixtures-heading a { color: #97713c; font-size: 11px; }
+.squad-fixtures { list-style: none; padding: 0; margin: 0; }
+.squad-fixtures li { display: grid; grid-template-columns: 88px minmax(0,1fr) 72px 30px; gap: 10px; align-items: center; border-bottom: 1px solid #e0d7c8; padding-block: 15px; }
+.squad-fixtures time { color: #897252; font: 12px var(--mono); }
+.squad-fixtures time small { display: block; margin-top: 4px; font: 10px/1.4 var(--sans); color: #998973; }
+.squad-fixture-opponent { font-size: 10px; color: #9c8a70; }
+.squad-fixture-opponent b { color: #514430; font-size: 12px; font-weight: 500; margin-left: 5px; }
+.squad-fixture-score { color: #564020; font: 21px var(--display); text-align: center; }
+.squad-fixture-score i { font-style: normal; color: #b8a483; margin-inline: 6px; }
+.squad-fixture-score small { display: block; margin-top: 3px; font: 9px var(--sans); color: #937b57; }
+.squad-fixture-result { color: #99866a; font-size: 10px; text-align: right; }
+.squad-fixture-result.is-won { color: #825c2b; font-weight: 600; }
+.squad-source { display: flex; align-items: baseline; gap: 14px; padding: 18px 0; border-top: 1px solid var(--sq-line); color: #8c7d68; font-size: 10px; line-height: 1.7; }
+.squad-source > span { flex: 0 0 auto; letter-spacing: .04em; }
+.squad-source a { color: #856333; text-decoration: underline; text-underline-offset: 3px; }
+.squad-source small { display: block; font-size: 9px; margin-top: 3px; color: #a18f75; }
+.squad-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--sq-line); padding: 20px 0 28px; color: #ac9b81; font-size: 10px; }
+.squad-bottom a { color: #6f5330; font-size: 12px; }
+.squad-bottom a span { margin-left: 12px; }
+.squad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.squad-open { display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px; border: 1px solid #b69a70; color: #805b2e; background: transparent; font-size: 12px; }
+.squad-open:hover { color: #4d3215; background: #e9dec9; }
+.journey-identity .squad-open { margin-top: 20px; color: #edcf9e; border-color: #89724e; }
+.journey-identity .squad-open:hover { background: #4a3d2b; }
+[data-squad-team]:focus-visible { outline-color: #bd8c46; }
+@keyframes squad-slide-in { from { transform: translateX(28px); opacity: .5; } to { transform: translateX(0); opacity: 1; } }
+@keyframes squad-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes squad-spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+    .squad-dialog { border: 0; width: 100%; }
+    .squad-dialog-toolbar { padding-inline: 20px; }
+    .squad-hero { padding-inline: 22px; padding-top: 23px; }
+    .squad-content { padding-inline: 22px; }
+    .squad-identity { gap: 12px; padding-block: 21px 25px; }
+    .squad-identity h1 { font-size: 34px; }
+    .squad-crest { width: 58px; height: 74px; }
+    .squad-watermark { font-size: 142px; top: 52px; }
+    .squad-hero-stats > div { padding-inline: 13px; }
+    .squad-hero-stats dd { font-size: 28px; }
+    .squad-hero-stats dd i { margin-inline: 6px; }
+    .squad-finish { font-size: 10px; }
+    .squad-tabs { gap: 25px; }
+    .squad-tabs button { font-size: 13px; }
+    .squad-section-heading h2 { font-size: 22px; }
+    .squad-player { gap: 12px; }
+    .squad-player-identity > strong { font-size: 13px; }
+    .squad-positions { gap: 5px; }
+    .squad-positions button { padding-inline: 9px; }
+    .squad-fixtures li { grid-template-columns: 69px minmax(0,1fr) 60px 25px; gap: 7px; }
+    .squad-fixture-opponent b { display: block; margin-left: 0; }
+    .squad-fixture-score { font-size: 20px; }
+    .page-squad #main { width: 100%; padding-block: 0; }
+    .page-squad #main > .squad-profile { border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .squad-dialog[open], .squad-dialog::backdrop, .squad-loading::before { animation: none; } }
