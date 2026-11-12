@@ -16,7 +16,7 @@
     for (const card of cards) {
         card.addEventListener('pointerenter', () => trace(card));
         card.addEventListener('pointerleave', clear);
-        card.addEventListener('focus', () => trace(card));
-        card.addEventListener('blur', clear);
+        card.addEventListener('focusin', () => trace(card));
+        card.addEventListener('focusout', clear);
     }
 })();

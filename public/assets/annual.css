@@ -13,6 +13,8 @@
     --display: "Baskerville", "Baskerville Old Face", Georgia, "Times New Roman", serif;
 }
 body { background: var(--paper); }
+.match-team-link { color: inherit; text-underline-offset: 4px; text-decoration: underline; text-decoration-color: #bca88870; }
+.match-team-link:hover { color: #805624; text-decoration-color: currentColor; }
 .wrap { width: min(1344px, calc(100% - 10vw)); }
 :focus-visible { outline-color: #bd8c46; }
 .site-header { position: relative; z-index: 5; background: var(--night); color: #f7f1e7; border-color: #484038; }

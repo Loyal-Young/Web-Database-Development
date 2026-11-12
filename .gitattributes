@@ -1,0 +1,4 @@
+# Keep course deliverables and source archives byte-for-byte intact in Git.
+*.pdf binary
+*.pptx binary
+*.bundle binary

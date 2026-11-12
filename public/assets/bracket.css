@@ -49,7 +49,12 @@
 .bk-round:not(.bk-last) .bk-slot:nth-child(odd)::after { top: 50%; border-top: 1px solid var(--bk-wire); }
 .bk-round:not(.bk-last) .bk-slot:nth-child(even)::after { top: 0; border-bottom: 1px solid var(--bk-wire); }
 .bk-round:not(.bk-first) .bk-slot::before { content: ''; position: absolute; right: 100%; top: 50%; width: calc(var(--bk-gap)/2 + 1px); border-top: 1px solid var(--bk-wire); pointer-events: none; }
-.bk-game { display: block; width: 100%; text-decoration: none; color: #f5f1e7; background: #30312c; border: 1px solid #56574c; padding: 8px clamp(9px,1.1vw,16px); transition: border-color .14s,background .14s; }
+.bk-game { position: relative; display: block; width: 100%; text-decoration: none; color: #f5f1e7; background: #30312c; border: 1px solid #56574c; padding: 8px clamp(9px,1.1vw,16px); transition: border-color .14s,background .14s; }
+.bk-match-link { color: inherit; text-decoration: none; }
+.bk-match-link::after { content: ''; position: absolute; inset: 0; }
+.bk-match-link:focus-visible::after { outline: 2px solid #bb9253; outline-offset: 3px; }
+.bk-game .bk-team-name { position: relative; z-index: 1; color: inherit; width: fit-content; text-decoration: underline; text-decoration-color: #a995724d; text-underline-offset: 3px; }
+.bk-game .bk-team-name:hover { text-decoration-color: currentColor; }
 .bk-game:hover,.bk-game.bk-related { border-color: #d7b77d; background: #3c3c33; }
 .bk-game:focus-visible,.bk-page a:focus-visible,.bk-locate :focus-visible { outline: 2px solid #bb9253; outline-offset: 3px; }
 .bk-game.bk-selected { color: #271f14; background: #ecd6ad; border-color: #f8e3bc; box-shadow: inset 3px 0 0 #ba8b43; }

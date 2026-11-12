@@ -25,10 +25,17 @@ function open_database(): PDO
     ]);
     $db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
     $version = (int)$db->query('PRAGMA user_version')->fetchColumn();
-    if ($version > 1) {
+    if ($version > 2) {
         throw new RuntimeException('数据库版本与当前程序不匹配。');
     }
-    if ($version === 1 && $db->query('SELECT COUNT(*) FROM admin_users')->fetchColumn()) {
+    $squadJson = is_file(DATA_PATH . '/squads.json') ? file_get_contents(DATA_PATH . '/squads.json') : null;
+    if ($squadJson === false) {
+        throw new RuntimeException('球队阵容快照读取失败。');
+    }
+    $squadHash = $squadJson === null ? null : hash('sha256', $squadJson);
+    $storedHash = $version === 2 ? $db->query("SELECT checksum FROM dataset_versions WHERE name='squads'")->fetchColumn() : null;
+    if ($version === 2 && ($squadHash === null || $squadHash === $storedHash)
+        && $db->query('SELECT COUNT(*) FROM admin_users')->fetchColumn()) {
         return $db;
     }
 
@@ -45,6 +52,17 @@ function open_database(): PDO
                 throw new RuntimeException('安装脚本读取失败。');
             }
             $db->exec($sql);
+        }
+        if ((int)$db->query('PRAGMA user_version')->fetchColumn() === 1) {
+            $migration = file_get_contents(DATA_PATH . '/migrations/002_squads.sql');
+            if ($migration === false) {
+                throw new RuntimeException('球队阵容升级脚本读取失败。');
+            }
+            $db->exec($migration);
+        }
+        // 文件暂缺时仍可浏览赛事；补充或更新快照后，在一次事务中导入。
+        if ($squadJson !== null && $squadHash !== $db->query("SELECT checksum FROM dataset_versions WHERE name='squads'")->fetchColumn()) {
+            import_squad_snapshot($db, $squadJson, $squadHash);
         }
         if (!$db->query('SELECT COUNT(*) FROM admin_users')->fetchColumn()) {
             $password = getenv('WC_ADMIN_PASSWORD');
@@ -69,6 +87,66 @@ function open_database(): PDO
         fclose($lock);
     }
     return $db;
+}
+
+/** 导入已核验的名册；所有字段参数化写入，不改变原有赛事或管理员数据。 */
+function import_squad_snapshot(PDO $db, string $json, string $checksum): void
+{
+    $snapshot = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+    if (!is_array($snapshot) || ($snapshot['version'] ?? null) !== 1 || !is_array($snapshot['teams'] ?? null)) {
+        throw new RuntimeException('球队阵容快照格式不受支持。');
+    }
+    $teamIds = $db->query('SELECT code,id FROM national_teams')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $saveProfile = $db->prepare('INSERT INTO team_profiles(team_id,coach,confederation,description,status,source_title,source_url,retrieved_at)
+        VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(team_id) DO UPDATE SET coach=excluded.coach,
+        confederation=excluded.confederation,description=excluded.description,status=excluded.status,
+        source_title=excluded.source_title,source_url=excluded.source_url,retrieved_at=excluded.retrieved_at');
+    $clearPlayers = $db->prepare('DELETE FROM squad_players WHERE team_id=?');
+    $savePlayer = $db->prepare('INSERT INTO squad_players(team_id,ordinal,shirt_number,name,position,club) VALUES(?,?,?,?,?,?)');
+    $optionalText = static function ($value, int $limit = 1000): ?string {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $limit) {
+            throw new RuntimeException('球队阵容快照含有无效文本。');
+        }
+        return trim($value) ?: null;
+    };
+    foreach ($snapshot['teams'] as $code => $profile) {
+        if (!isset($teamIds[$code]) || !is_array($profile) || !is_array($profile['players'] ?? null)) {
+            throw new RuntimeException('球队阵容快照含有未知球队或无效球员列表。');
+        }
+        $sourceUrl = $optionalText($profile['source_url'] ?? $snapshot['source_url'] ?? null);
+        if ($sourceUrl !== null && (!filter_var($sourceUrl, FILTER_VALIDATE_URL)
+            || !in_array(strtolower((string)parse_url($sourceUrl, PHP_URL_SCHEME)), ['http','https'], true))) {
+            throw new RuntimeException('球队阵容数据源地址无效。');
+        }
+        $retrieved = $optionalText($profile['retrieved_at'] ?? $snapshot['retrieved_at'] ?? null, 10);
+        if ($retrieved !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $retrieved)) {
+            throw new RuntimeException('球队阵容快照日期无效。');
+        }
+        $teamId = (int)$teamIds[$code];
+        $saveProfile->execute([$teamId, $optionalText($profile['coach'] ?? null, 150),
+            $optionalText($profile['confederation'] ?? null, 100), $optionalText($profile['description'] ?? null) ?? '',
+            $optionalText($profile['status'] ?? null, 150) ?? ($profile['players'] ? '已收录阵容' : '暂未收录'),
+            $optionalText($profile['source_title'] ?? $snapshot['source_title'] ?? null, 200), $sourceUrl, $retrieved]);
+        $clearPlayers->execute([$teamId]);
+        foreach (array_values($profile['players']) as $index => $player) {
+            if (!is_array($player)) {
+                throw new RuntimeException('球队阵容快照含有无效球员。');
+            }
+            $name = $optionalText($player['name'] ?? null, 200);
+            $position = $player['position'] ?? 'UNK';
+            $number = $player['number'] ?? null;
+            if ($name === null || !in_array($position, ['GK','DF','MF','FW','UNK'], true)
+                || ($number !== null && (!is_int($number) || $number < 1 || $number > 99))) {
+                throw new RuntimeException('球队阵容快照含有无效姓名、位置或号码。');
+            }
+            $savePlayer->execute([$teamId, $index + 1, $number, $name, $position, $optionalText($player['club'] ?? null, 200)]);
+        }
+    }
+    $stmt = $db->prepare('INSERT INTO dataset_versions(name,checksum) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET checksum=excluded.checksum');
+    $stmt->execute(['squads', $checksum]);
 }
 
 function start_session(): void

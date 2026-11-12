@@ -41,6 +41,11 @@ try {
         require PROJECT_ROOT . '/app/models/JourneyModel.php';
         require PROJECT_ROOT . '/app/controllers/JourneyController.php';
         (new JourneyController(new JourneyModel($db),$community))->show();
+    } elseif ($page === 'squad') {
+        require PROJECT_ROOT . '/app/models/JourneyModel.php';
+        require PROJECT_ROOT . '/app/models/SquadModel.php';
+        require PROJECT_ROOT . '/app/controllers/SquadController.php';
+        (new SquadController(new SquadModel($db),new JourneyModel($db),$community))->show();
     } elseif ($page === 'bracket') {
         require PROJECT_ROOT . '/app/models/BracketModel.php';
         require PROJECT_ROOT . '/app/controllers/BracketController.php';

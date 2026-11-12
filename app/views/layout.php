@@ -7,7 +7,7 @@ require_once __DIR__.'/components.php';
 $nav = ['home'=>'首页','matches'=>'赛程档案','journey'=>'球队征程','bracket'=>'淘汰赛图谱','news'=>'看台手记'];
 $additional = ['lab'=>'数据实验室', 'team'=>'关于团队', 'guestbook'=>'球迷留言', 'downloads'=>'作业下载'];
 $siteName = $team['name'] ?? '北美看台';
-$pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中心' : '访问提示');
+$pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中心' : ($page === 'squad' ? '球队档案' : '访问提示'));
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -19,6 +19,8 @@ $pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/site.css">
     <link rel="stylesheet" href="assets/annual.css">
+    <link rel="stylesheet" href="assets/squad.css">
+    <script defer src="assets/squad.js"></script>
     <?php if ($page === 'home'): ?>
     <link rel="stylesheet" href="assets/home-replay.css">
     <script defer src="assets/home-replay.js"></script>
@@ -52,5 +54,9 @@ $pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中
 <?php require $viewPath; ?>
 </main>
 <footer><div class="wrap foot-inner"><a class="brand foot-brand" href="<?= h(url('home')) ?>"><?= brand_mark() ?><span><b><?= h($siteName) ?></b><small>NORTH STAND</small></span></a><p>2026 世界杯年鉴<span>互联网数据库开发 · 团队课程设计</span></p><nav class="foot-nav" aria-label="团队服务"><a href="<?= h(url('team')) ?>">团队介绍</a><a href="<?= h(url('guestbook')) ?>">球迷留言</a><a href="<?= h(url('downloads')) ?>">作业下载 <?= sport_icon('diagonal',14) ?></a></nav></div></footer>
+<dialog class="squad-dialog" id="squad-dialog" aria-labelledby="squad-dialog-title">
+    <div class="squad-dialog-toolbar"><p id="squad-dialog-title">球队档案</p><button class="squad-close" data-squad-close type="button" aria-label="关闭球队档案"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button></div>
+    <div class="squad-dialog-content" data-squad-content></div>
+</dialog>
 </body>
 </html>

@@ -27,6 +27,7 @@
         <div class="journey-identity">
             <div class="journey-teamcode"><?= h($nation['code']) ?> <i></i> <span><?= h($nation['group_name'] ? $nation['group_name'].' 组' : '世界杯') ?></span></div>
             <h2><?= h($nation['name']) ?></h2>
+            <a class="journey-squad-link" data-squad-team="<?= h($nation['code']) ?>" href="<?= h(url('squad',['team'=>$nation['code']])) ?>"><?= sport_icon('people',17) ?> 球队资料与阵容 <span aria-hidden="true">↗</span></a>
             <p class="journey-finish"><?= h($finish) ?><span>2026 世界杯</span></p>
             <?php if ($games): ?>
             <p class="journey-dates">
@@ -114,7 +115,7 @@
                     <?php if ($game['pens_for'] !== null): ?><small>点球 <?= h($game['pens_for']) ?> : <?= h($game['pens_against']) ?></small><?php endif ?>
                 </div>
                 <div class="journey-match-other">
-                    <a href="<?= h(url('journey',['team'=>$game['opponent_code']])) ?>" aria-label="<?= h('查看'.$game['opponent'].'队征程') ?>"><?= h($game['opponent']) ?> <span aria-hidden="true">↗</span></a>
+                    <a data-squad-team="<?= h($game['opponent_code']) ?>" href="<?= h(url('squad',['team'=>$game['opponent_code']])) ?>" aria-label="<?= h('查看'.$game['opponent'].'球队资料与阵容') ?>"><?= h($game['opponent']) ?> <span aria-hidden="true">↗</span></a>
                     <small><?= h($game['venue']) ?></small>
                 </div>
                 <span class="journey-result <?= $game['decision'] > 0 ? 'won' : ($game['decision'] < 0 ? 'lost' : 'drew') ?>"><?= h($game['pens_for'] === null ? $game['result'] : ($game['decision'] > 0 ? '点胜' : '点负')) ?></span>

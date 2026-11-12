@@ -13,16 +13,16 @@ $renderCard = static function (array $game, string $activeId = '') use ($selecte
         $href .= '#bk-detail';
     }
     ?>
-    <a class="bk-game<?= $active ? ' bk-selected' : '' ?>" href="<?= h($href) ?>" <?php if ($active && $activeId): ?>id="<?= h($activeId) ?>"<?php endif ?> <?= $active ? 'aria-current="true"' : '' ?> data-bk-teams="<?= h($game['home_code'].' '.$game['away_code']) ?>">
-        <span class="bk-game-meta"><span>M<?= h(str_pad((string)$game['number'],3,'0',STR_PAD_LEFT)) ?></span><time datetime="<?= h($game['match_date']) ?>"><?= h(str_replace('-','.',substr($game['match_date'],5))) ?></time></span>
+    <article class="bk-game<?= $active ? ' bk-selected' : '' ?>" <?php if ($active && $activeId): ?>id="<?= h($activeId) ?>"<?php endif ?> data-bk-teams="<?= h($game['home_code'].' '.$game['away_code']) ?>">
+        <span class="bk-game-meta"><a class="bk-match-link" href="<?= h($href) ?>" <?= $active ? 'aria-current="true"' : '' ?> aria-label="<?= h('查看第'.$game['number'].'场：'.$game['home'].'对'.$game['away']) ?>">M<?= h(str_pad((string)$game['number'],3,'0',STR_PAD_LEFT)) ?> <span aria-hidden="true">↗</span></a><time datetime="<?= h($game['match_date']) ?>"><?= h(str_replace('-','.',substr($game['match_date'],5))) ?></time></span>
         <?php foreach (['home','away'] as $side): $won = $game['winner_side'] === $side; ?>
         <span class="bk-team-row <?= $won ? 'bk-winner' : '' ?>">
-            <span class="bk-code"><?= h($game[$side.'_code']) ?></span><span class="bk-team-name"><?= h($game[$side]) ?></span>
+            <span class="bk-code"><?= h($game[$side.'_code']) ?></span><a class="bk-team-name" data-squad-team="<?= h($game[$side.'_code']) ?>" href="<?= h(url('squad',['team'=>$game[$side.'_code']])) ?>" aria-label="<?= h('查看'.$game[$side].'球队资料与阵容') ?>"><?= h($game[$side]) ?></a>
             <span class="bk-score"><?= h($game[$side.'_score']) ?><?= $won ? '<span class="bk-sr">，胜方</span>' : '' ?></span>
         </span>
         <?php endforeach ?>
         <?php if ($game['home_penalties'] !== null): ?><span class="bk-penalties">点球 <?= h($game['home_penalties'].'–'.$game['away_penalties']) ?></span><?php endif ?>
-    </a>
+    </article>
 <?php };
 $penaltyCount = count(array_filter($games,static fn($g) => $g['home_penalties'] !== null));
 $selectedLabel = 'M'.str_pad((string)$selected['number'],3,'0',STR_PAD_LEFT);
@@ -33,7 +33,7 @@ if ($fullOpeningRound) {
 ?>
 <section class="bk-page" aria-labelledby="bk-title">
     <header class="bk-heading">
-        <div><span class="bk-eyebrow" lang="en">KNOCKOUT BRACKET</span><h1 id="bk-title">淘汰赛图谱</h1><p>从决赛向前回溯，沿场次连线查看每支球队的晋级路径。</p></div>
+        <div><span class="bk-eyebrow" lang="en">KNOCKOUT BRACKET</span><h1 id="bk-title">淘汰赛图谱</h1><p>沿连线回看晋级路径，点击队名查看球队资料与阵容。</p></div>
         <div class="bk-summary"><div><b><?= h(count($games)) ?></b><small>淘汰赛场次</small></div><div><b><?= h(str_pad((string)$penaltyCount,2,'0',STR_PAD_LEFT)) ?></b><small>点球决胜</small></div></div>
     </header>
     <div class="bk-controls">
@@ -100,7 +100,7 @@ if ($fullOpeningRound) {
             $next = $selected[$side.'_next'];
             $place = $selected['stage_id']===7 ? ($won?'冠军':'亚军') : ($selected['stage_id']===6 ? ($won?'季军':'第四名') : '止步'.$selected['stage']); ?>
             <div class="bk-path">
-                <a class="bk-path-team" href="<?= h(url('journey',['team'=>$selected[$side.'_code']])) ?>"><small><?= h($selected[$side.'_code']) ?></small><b><?= h($selected[$side]) ?></b><span>球队征程 ↗</span></a>
+                <a class="bk-path-team" data-squad-team="<?= h($selected[$side.'_code']) ?>" href="<?= h(url('squad',['team'=>$selected[$side.'_code']])) ?>"><small><?= h($selected[$side.'_code']) ?></small><b><?= h($selected[$side]) ?></b><span>资料与阵容 ↗</span></a>
                 <?php if ($next): ?><a class="bk-next" href="<?= h($fixtureUrl($next)) ?>"><?= $won ? '晋级' : '转入' ?><?= h($games[$next]['stage']) ?> <b>M<?= h(str_pad((string)$next,3,'0',STR_PAD_LEFT)) ?> →</b></a>
                 <?php else: ?><span class="bk-place"><?= h($place) ?></span><?php endif ?>
             </div>

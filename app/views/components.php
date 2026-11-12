@@ -55,7 +55,7 @@ function render_match_list(array $rows): void
         echo '<article class="match-row"><div class="match-date"><strong>'.h(str_replace('-', '.', $date)).'</strong><span>'.h($localTime).'</span></div>';
         echo '<div class="match-body"><div class="match-meta"><span>'.h($row['stage'].$group).'</span><span>场次 '.h(str_pad((string)$row['number'], 3, '0', STR_PAD_LEFT)).'</span></div>';
         $score = isset($row['home_score'], $row['away_score']) ? $row['home_score'].' : '.$row['away_score'] : 'VS';
-        echo '<h3>'.h($row['home']).'<small>'.h($score).'</small>'.h($row['away']).'</h3>';
+        echo '<h3><a class="match-team-link" data-squad-team="'.h($row['home_code']).'" href="'.h(url('squad',['team'=>$row['home_code']])).'" aria-label="查看'.h($row['home']).'球队资料与阵容">'.h($row['home']).'</a><small>'.h($score).'</small><a class="match-team-link" data-squad-team="'.h($row['away_code']).'" href="'.h(url('squad',['team'=>$row['away_code']])).'" aria-label="查看'.h($row['away']).'球队资料与阵容">'.h($row['away']).'</a></h3>';
         if (isset($row['home_penalties'], $row['away_penalties'])) {
             echo '<div class="penalties">点球 '.h($row['home_penalties']).' : '.h($row['away_penalties']).'</div>';
         }

@@ -93,6 +93,8 @@
 }
 .journey-dates { color: #cabfb0; font: 12px/1.5 var(--j-mono); margin: 24px 0 0; }
 .journey-dates span { padding: 0 4px; }
+.journey-squad-link { display: inline-flex; align-items: center; gap: 9px; color: #efd6ac; border: 1px solid #766348; padding: 9px 13px; margin: 0 0 20px; font-size: 13px; }
+.journey-squad-link:hover { background: #373026; border-color: #d8b47d; }
 .journey-chart { margin: 0; min-width: 0; position: relative; }
 .journey-chart figcaption { font-weight: 650; color: #f0ece3; font-size: 17px; }
 .journey-legend { display: flex; gap: 18px; margin-top: 9px; }
