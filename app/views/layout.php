@@ -50,8 +50,10 @@ $pageName = $nav[$page] ?? $additional[$page] ?? ($page === 'admin' ? '管理中
     </div>
 </header>
 <main id="main" class="<?= $page === 'home' ? 'annual-main' : 'wrap' ?>">
-<?php if ($flash ?? ''): ?><div class="notice" role="status"><?= h($flash) ?></div><?php endif ?>
+<?php if ($flash ?? ''): ?><div class="notice" role="status"><?= h($flash) ?><button type="button" class="notice-close" data-dismiss-notice aria-label="关闭提示">×</button></div><?php endif ?>
+<?php if ($formErrors): ?><div class="notice notice-error" role="alert" tabindex="-1" data-form-error><strong>尚未提交成功</strong><?php foreach ($formErrors as $message): ?><p><?= h($message) ?></p><?php endforeach ?><small>已保留填写内容，请检查后重新提交。</small></div><?php endif ?>
 <?php require $viewPath; ?>
+<?php if ($oldInput): ?><script type="application/json" id="form-recovery"><?= json_encode($oldInput, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?></script><?php endif ?>
 </main>
 <footer><div class="wrap foot-inner"><a class="brand foot-brand" href="<?= h(url('home')) ?>"><?= brand_mark() ?><span><b><?= h($siteName) ?></b><small>NORTH STAND</small></span></a><p>2026 世界杯年鉴<span>互联网数据库开发 · 团队课程设计</span></p><nav class="foot-nav" aria-label="团队服务"><a href="<?= h(url('team')) ?>">团队介绍</a><a href="<?= h(url('guestbook')) ?>">球迷留言</a><a href="<?= h(url('downloads')) ?>">作业下载 <?= sport_icon('diagonal',14) ?></a></nav></div></footer>
 <dialog class="squad-dialog" id="squad-dialog" aria-labelledby="squad-dialog-title">

@@ -175,10 +175,10 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '">';
 }
 
-function redirect_to(string $page, string $message): void
+function redirect_to(string $page, string $message, string $anchor = ''): void
 {
     $_SESSION['flash'] = $message;
-    header('Location: ' . url($page), true, 303);
+    header('Location: ' . url($page) . ($anchor !== '' ? '#' . rawurlencode($anchor) : ''), true, 303);
     exit;
 }
 
@@ -214,6 +214,9 @@ function render(string $page, array $data = []): void
     $loggedIn = !empty($_SESSION['admin_id']);
     $flash = $_SESSION['flash'] ?? '';
     unset($_SESSION['flash']);
+    $formErrors = $_SESSION['form_errors'] ?? [];
+    $oldInput = $_SESSION['old_input'] ?? [];
+    unset($_SESSION['form_errors'], $_SESSION['old_input']);
     $viewPath = PROJECT_ROOT . '/app/views/' . $page . '.php';
     extract($data, EXTR_SKIP);
     require PROJECT_ROOT . '/app/views/layout.php';

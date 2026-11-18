@@ -63,7 +63,10 @@ try {
     }
 } catch (Throwable $e) {
     if ($e instanceof InvalidArgumentException && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($page) && in_array($page,['admin','guestbook'],true)) {
-        redirect_to($page,$e->getMessage());
+        $allowed = $page === 'guestbook' ? ['nickname','body'] : ['action','id','username','name','tagline','bio','display_name','role','responsibility','workload','category','title','summary','body','status'];
+        $_SESSION['old_input'] = array_filter(array_intersect_key($_POST,array_flip($allowed)),static fn($v) => is_string($v) && strlen($v) <= 48000);
+        $_SESSION['form_errors'] = [$e->getMessage()];
+        redirect_to($page,'');
     }
     $code = $e instanceof HttpError ? $e->getCode() : ($e instanceof InvalidArgumentException ? 400 : 500);
     if ($code === 500) {

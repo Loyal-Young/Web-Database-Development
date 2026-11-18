@@ -43,6 +43,7 @@ final class AdminController
             redirect_to('admin','已退出后台。');
         }
         $this->model->save((int)$_SESSION['admin_id'],$action,$_POST);
-        redirect_to('admin','更改已保存。');
+        $anchors = ['team'=>'team-editor','member'=>'member-editor','article'=>'article-editor','publish'=>'article-editor','moderation'=>'moderation'];
+        redirect_to('admin','更改已保存。',$anchors[$action] ?? '');
     }
 }

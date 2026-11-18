@@ -18,6 +18,11 @@ final class CommunityController
                 break;
             case 'guestbook':
                 $data['messages'] = $this->model->messages();
+                $tokens = array_filter($_SESSION['message_tokens'] ?? [], static fn($created) => $created >= time() - 3600);
+                $tokens = array_slice($tokens, -19, null, true);
+                $data['messageToken'] = bin2hex(random_bytes(32));
+                $tokens[$data['messageToken']] = time();
+                $_SESSION['message_tokens'] = $tokens;
                 break;
             case 'news':
                 $data['articles'] = $this->model->articles();
@@ -38,7 +43,20 @@ final class CommunityController
         if (request_text($_POST,'action',20) !== 'message') {
             fail(400,'留言请求无效。');
         }
-        $this->model->submitMessage(request_text($_POST,'nickname',30),request_text($_POST,'body',500));
+        $nickname = request_text($_POST,'nickname',30);
+        $body = request_text($_POST,'body',500);
+        $token = $_POST['message_token'] ?? null;
+        if (!is_string($token) || !isset($_SESSION['message_tokens'][$token]) || $_SESSION['message_tokens'][$token] < time() - 3600) {
+            throw new InvalidArgumentException('留言已提交或表单已过期，请刷新后重试。');
+        }
+        $remaining = 10 - (time() - (int)($_SESSION['last_message_at'] ?? 0));
+        if ($remaining > 0) {
+            throw new InvalidArgumentException('提交过于频繁，请' . $remaining . '秒后重试。');
+        }
+        $this->model->submitMessage($nickname,$body);
+        // PHP's session lock serializes requests; consume only after a successful write.
+        unset($_SESSION['message_tokens'][$token]);
+        $_SESSION['last_message_at'] = time();
         redirect_to('guestbook','留言已收到，将在审核通过后展示。');
     }
 
