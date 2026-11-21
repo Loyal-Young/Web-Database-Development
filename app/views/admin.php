@@ -338,9 +338,13 @@ echo page_title(
         </div>
     </section>
 
+    <?php
+    $logTotal = (int)($auditLogTotal ?? count($auditLogs ?? []));
+    $logSummary = $logTotal > 15 ? '显示最近 15 条 / 共 ' . $logTotal . ' 条' : '共 ' . $logTotal . ' 条';
+    ?>
     <section id="audit-log" class="card">
         <div class="section-head">
-            <h2><span class="section-tag">操作追溯</span>管理员审计日志（最近 15 条，共 <?= (int)($auditLogTotal ?? count($auditLogs ?? [])) ?> 条）</h2>
+            <h2><span class="section-tag">操作追溯</span>管理员审计日志（<?= h($logSummary) ?>）</h2>
         </div>
         <?php if (empty($auditLogs)): ?>
             <p style="margin:0;color:var(--muted);">当前尚无后台写操作记录。</p>

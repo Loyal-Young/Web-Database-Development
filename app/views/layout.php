@@ -51,6 +51,9 @@ $pageName = $pageLabels[$page] ?? '访问提示';
     <?php elseif ($page === 'bracket'): ?>
     <link rel="stylesheet" href="assets/bracket.css">
     <script defer src="assets/bracket.js"></script>
+    <?php elseif ($page === 'team'): ?>
+    <link rel="stylesheet" href="assets/team.css">
+    <script defer src="assets/team.js"></script>
     <?php endif ?>
     <script defer src="assets/site.js"></script>
 </head>
@@ -103,7 +106,7 @@ $pageName = $pageLabels[$page] ?? '访问提示';
             <a href="<?= h(url('journey', ['team' => 'ESP'])) ?>">球队档案</a>
             <a href="<?= h(url('news')) ?>">看台手记</a>
             <a href="<?= h(url('guestbook')) ?>">球迷留言</a>
-            <a href="<?= h(url('team')) ?>">关于团队与文档</a>
+            <a href="<?= h(url('team')) ?>">关于团队</a>
         </nav>
     </div>
 </footer>
