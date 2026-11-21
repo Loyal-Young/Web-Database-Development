@@ -39,9 +39,15 @@ try {
         (new TournamentController(new TournamentModel($db),$community))->show($page);
     } elseif ($page === 'journey') {
         require PROJECT_ROOT . '/app/models/JourneyModel.php';
+        require PROJECT_ROOT . '/app/models/SquadModel.php';
         require PROJECT_ROOT . '/app/controllers/JourneyController.php';
-        (new JourneyController(new JourneyModel($db),$community))->show();
+        (new JourneyController(new JourneyModel($db),new SquadModel($db),$community))->show();
     } elseif ($page === 'squad') {
+        if (($_GET['fragment'] ?? '') !== '1') {
+            $teamCode = trim((string)($_GET['team'] ?? 'ESP'));
+            header('Location: ' . url('journey', ['team' => $teamCode !== '' ? $teamCode : 'ESP']));
+            exit;
+        }
         require PROJECT_ROOT . '/app/models/JourneyModel.php';
         require PROJECT_ROOT . '/app/models/SquadModel.php';
         require PROJECT_ROOT . '/app/controllers/SquadController.php';
@@ -51,10 +57,12 @@ try {
         require PROJECT_ROOT . '/app/controllers/BracketController.php';
         (new BracketController(new BracketModel($db),$community))->show();
     } elseif ($page === 'lab') {
-        require PROJECT_ROOT . '/app/models/LabModel.php';
-        require PROJECT_ROOT . '/app/controllers/LabController.php';
-        (new LabController(new LabModel($db),$community))->show();
-    } elseif (in_array($page,['team','guestbook','news','downloads','download'],true)) {
+        header('Location: ' . url('journey'));
+        exit;
+    } elseif ($page === 'downloads') {
+        header('Location: ' . url('team') . '#course-archives');
+        exit;
+    } elseif (in_array($page,['team','guestbook','news','download'],true)) {
         (new CommunityController($community))->show($page);
     } elseif ($page === 'admin') {
         (new AdminController(new AdminModel($db),$community))->show();

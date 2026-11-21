@@ -1,107 +1,51 @@
-document.querySelectorAll('[data-chart]').forEach((chart) => {
-    chart.querySelectorAll('[data-mode]').forEach((button) => {
-        button.addEventListener('click', () => {
-            const byShare = button.dataset.mode === 'share';
-            chart.querySelectorAll('[data-mode]').forEach((choice) => {
-                choice.setAttribute('aria-pressed', String(choice === button));
-            });
-            chart.querySelectorAll('.bar-row').forEach((row) => {
-                row.querySelector('b').textContent = byShare ? row.dataset.share + '%' : row.dataset.count + ' ' + chart.dataset.unit;
-                row.querySelector('i').style.width = (byShare ? row.dataset.share : row.dataset.width) + '%';
-            });
+(() => {
+    const toggle = document.querySelector('[data-nav-toggle]');
+    const menu = document.querySelector('[data-nav-menu]');
+    if (toggle && menu) {
+        toggle.addEventListener('click', () => {
+            const open = menu.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
-    });
-});
-const menu = document.querySelector('.menu-toggle');
-const more = document.querySelector('.nav-more');
-if (more) {
-    document.addEventListener('click', (event) => {
-        if (!more.contains(event.target)) more.open = false;
-    });
-    more.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && more.open) {
-            more.open = false;
-            more.querySelector('summary').focus();
-            event.stopPropagation();
-        }
-    });
-}
-if (menu) {
-    menu.addEventListener('click', () => {
-        const expanded = menu.getAttribute('aria-expanded') === 'true';
-        menu.setAttribute('aria-expanded', String(!expanded));
-        document.getElementById('navigation').classList.toggle('is-open', !expanded);
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-            menu.click();
-            menu.focus();
-        }
-    });
-}
-
-// Keep mobile navigation predictable for pointer and keyboard users.
-if (menu) {
-    const navigation = document.getElementById('navigation');
-    const closeMenu = () => {
-        menu.setAttribute('aria-expanded', 'false');
-        navigation.classList.remove('is-open');
-        if (more) more.open = false;
-    };
-    document.addEventListener('click', (event) => {
-        if (window.matchMedia('(max-width: 820px)').matches && !navigation.contains(event.target) && !menu.contains(event.target)) closeMenu();
-    });
-    navigation.addEventListener('click', (event) => {
-        if (event.target.closest('a')) closeMenu();
-    });
-    window.matchMedia('(min-width: 821px)').addEventListener('change', closeMenu);
-}
-
-// Restore only the submitted form, never a password or a CSRF token.
-const recovery = document.getElementById('form-recovery');
-if (recovery) {
-    const values = JSON.parse(recovery.textContent);
-    const target = Array.from(document.forms).find(form => {
-        const action = form.elements.namedItem('action');
-        const id = form.elements.namedItem('id');
-        return action && action.value === (values.action || 'message') && (!values.id || (id && id.value === values.id));
-    });
-    if (target) {
-        Object.entries(values).forEach(([name, value]) => {
-            if (['action', 'id', 'status'].includes(name)) return;
-            const field = target.elements.namedItem(name);
-            if (field && ['INPUT', 'TEXTAREA', 'SELECT'].includes(field.tagName)) field.value = value;
-        });
-        const details = target.closest('details');
-        if (details) details.open = true;
     }
-    document.querySelector('[data-form-error]')?.focus();
-}
-const messageBody = document.querySelector('.page-guestbook textarea[name="body"]');
-const counter = document.querySelector('[data-character-count]');
-if (messageBody && counter) {
-    const update = () => { counter.textContent = `${Array.from(messageBody.value).length} / 500`; };
-    messageBody.addEventListener('input', update);
-    update();
-}
-document.querySelectorAll('[data-dismiss-notice]').forEach(button => {
-    button.addEventListener('click', () => button.closest('.notice').remove());
-});
 
-const messageForm = document.querySelector('.page-guestbook form');
-if (messageForm) {
-    messageForm.addEventListener('submit', (event) => {
-        if (messageForm.dataset.submitting === 'true') {
-            event.preventDefault();
-            return;
-        }
-        messageForm.dataset.submitting = 'true';
-        messageForm.setAttribute('aria-busy', 'true');
-        messageForm.querySelector('button[type="submit"]').disabled = true;
+    document.querySelectorAll('[data-dismiss-notice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const wrap = btn.closest('.flash-wrap');
+            if (wrap) wrap.remove();
+        });
     });
-    window.addEventListener('pageshow', () => {
-        delete messageForm.dataset.submitting;
-        messageForm.removeAttribute('aria-busy');
-        messageForm.querySelector('button[type="submit"]').disabled = false;
-    });
-}
+
+    const errBanner = document.querySelector('[data-form-error]');
+    if (errBanner) {
+        errBanner.focus();
+    }
+
+    const recoveryEl = document.getElementById('form-recovery');
+    if (recoveryEl) {
+        try {
+            const data = JSON.parse(recoveryEl.textContent || '{}');
+            const actionVal = data.action || '';
+            const idVal = data.id || '';
+            let targetForm = null;
+            if (actionVal) {
+                document.querySelectorAll('form').forEach((form) => {
+                    const a = form.querySelector('input[name="action"]');
+                    const i = form.querySelector('input[name="id"]');
+                    if (a && a.value === actionVal && (!idVal || (i && String(i.value) === String(idVal)))) {
+                        targetForm = form;
+                    }
+                });
+            }
+            targetForm = targetForm || document.querySelector('form[method="post"]:not(.logout-form)');
+            if (targetForm) {
+                Object.entries(data).forEach(([k, v]) => {
+                    if (k === 'csrf_token' || k === 'action') return;
+                    const input = targetForm.querySelector(`[name="${CSS.escape(k)}"]`);
+                    if (input && input.type !== 'hidden') {
+                        input.value = String(v ?? '');
+                    }
+                });
+            }
+        } catch (_) {}
+    }
+})();
