@@ -15,6 +15,18 @@ final class AdminController
             $data['members'] = $this->community->members();
             $data['allMessages'] = $this->community->messages(false);
             $data['allArticles'] = $this->community->articles(false);
+            $data['categories'] = $this->model->categories();
+            $data['auditLogs'] = $this->model->recentAuditLogs(15);
+            $data['auditLogTotal'] = $this->model->auditLogCount();
+            $editId = (isset($_GET['edit_article']) && $_GET['edit_article'] !== '') ? request_int($_GET, 'edit_article', 0) : 0;
+            if ($editId > 0) {
+                foreach ($data['allArticles'] as $art) {
+                    if ((int)$art['id'] === $editId) {
+                        $data['editArticle'] = $art;
+                        break;
+                    }
+                }
+            }
         }
         render('admin',$data);
     }
@@ -42,8 +54,8 @@ final class AdminController
             session_regenerate_id(true);
             redirect_to('admin','已退出后台。');
         }
-        $this->model->save((int)$_SESSION['admin_id'],$action,$_POST);
-        $anchors = ['team'=>'team-editor','member'=>'member-editor','article'=>'article-editor','publish'=>'article-editor','moderation'=>'moderation'];
-        redirect_to('admin','更改已保存。',$anchors[$action] ?? '');
+        $result = $this->model->save((int)$_SESSION['admin_id'],$action,$_POST);
+        $anchors = ['team'=>'team-editor','member'=>'member-editor','member_add'=>'member-editor','article'=>'article-editor','article_edit'=>'article-editor','article_delete'=>'article-editor','publish'=>'article-editor','moderation'=>'moderation'];
+        redirect_to('admin',$result['message'],$anchors[$action] ?? '');
     }
 }

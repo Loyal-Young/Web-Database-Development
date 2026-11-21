@@ -1,0 +1,320 @@
+.globe-band {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8fc 100%);
+    padding: 56px 24px 64px;
+}
+
+.globe-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.globe-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.globe-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--pitch-hover);
+    background: var(--mint);
+    border: 1px solid var(--mint-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+
+.globe-title {
+    margin: 0 0 6px;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+}
+
+.globe-subtitle {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--muted);
+}
+
+.globe-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(11, 31, 58, 0.14);
+}
+
+.legend-swatch.is-team { background: #bdecd5; border-color: #008751; }
+.legend-swatch.is-hover { background: #008751; border-color: #006e42; }
+.legend-swatch.is-other { background: #eef2f7; border-color: #cbd5e1; }
+
+.globe-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 28px;
+    align-items: center;
+}
+
+.globe-stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 48%, #f0f7ff 0%, #ffffff 70%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 540px;
+    overflow: hidden;
+}
+
+.globe-canvas {
+    width: min(100%, 490px);
+    aspect-ratio: 1 / 1;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+}
+
+.globe-canvas.is-dragging {
+    cursor: grabbing;
+}
+
+.globe-canvas.is-hovering {
+    cursor: pointer;
+}
+
+.globe-stage-hint {
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Single Crisp White Hover Tooltip Card */
+.globe-tooltip {
+    position: absolute;
+    z-index: 12;
+    min-width: 248px;
+    max-width: 288px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid var(--pitch);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.globe-tooltip[hidden] {
+    display: none;
+}
+
+.globe-tip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.globe-tip-name {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.globe-tip-code {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 4px;
+}
+
+.globe-tip-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #065f46;
+    background: var(--mint);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.globe-tip-stats {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.globe-tip-cta {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--pitch);
+}
+
+/* Right Explorer Panel */
+.globe-panel {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.globe-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.globe-tab {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.globe-tab:hover {
+    border-color: var(--pitch);
+    color: var(--pitch-hover);
+}
+
+.globe-tab.is-active {
+    background: var(--pitch);
+    border-color: var(--pitch);
+    color: #ffffff;
+}
+
+.globe-search-box {
+    position: relative;
+}
+
+.globe-search-box input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+}
+
+.globe-team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 368px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.globe-team-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.globe-team-chip:hover,
+.globe-team-chip.is-highlighted {
+    border-color: var(--pitch);
+    background: var(--mint);
+    transform: translateY(-1px);
+}
+
+.chip-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chip-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chip-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.chip-finish {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    flex-shrink: 0;
+}
+
+.chip-finish.is-podium {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+@media (max-width: 1024px) {
+    .globe-grid {
+        grid-template-columns: 1fr;
+    }
+    .globe-stage {
+        min-height: 440px;
+    }
+}
+
+@media (max-width: 560px) {
+    .globe-team-grid {
+        grid-template-columns: 1fr;
+    }
+}
