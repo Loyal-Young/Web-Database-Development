@@ -1,18 +1,54 @@
 <?php
-/**
- * 北美看台 · 赛程档案
- * 使用 GET 条件筛选比赛，展示结果及对应举办地统计。
- */
-page_title('MATCH ARCHIVE','赛程档案','按举办地、比赛阶段或关键词查阅赛果。比赛日期按球场当地时间显示。');
+$subTabs = '<div class="subtab-bar" role="tablist" aria-label="赛程视图切换">'
+    . '<a class="subtab" href="' . h(url('bracket')) . '">32强至决赛全景</a>'
+    . '<a class="subtab is-active" href="' . h(url('matches')) . '" aria-current="page">全部 104 场赛程</a>'
+    . '</div>';
+
+echo page_title(
+    '完整赛程档案',
+    '全部 104 场赛果检索',
+    '支持按美加墨主办国、赛事阶段与球队或城市名称联合筛选，点击任意球队直达球队档案。',
+    $subTabs
+);
 ?>
-<form class="filter-bar" action="index.php" method="get">
+
+<form class="filter-bar" method="get" action="index.php">
     <input type="hidden" name="page" value="matches">
-    <label class="query">关键词<div class="search-wrap"><?= sport_icon('search',16) ?><input type="search" maxlength="100" name="q" placeholder="球队、城市或球场" value="<?= h($filters['q']) ?>"></div></label>
-    <label>主办国家<select name="country"><option value="">全部国家</option><?php foreach ($countries as $item): ?><option value="<?= h($item['id']) ?>" <?= (string)$filters['country'] === (string)$item['id'] ? 'selected' : '' ?>><?= h($item['name']) ?></option><?php endforeach ?></select></label>
-    <label>比赛阶段<select name="stage"><option value="">全部阶段</option><?php foreach ($stages as $item): ?><option value="<?= h($item['id']) ?>" <?= (string)$filters['stage'] === (string)$item['id'] ? 'selected' : '' ?>><?= h($item['name']) ?></option><?php endforeach ?></select></label>
-    <button class="btn dark" type="submit">筛选 <?= sport_icon('arrow',16) ?></button><a class="reset-link" href="<?= h(url('matches')) ?>">重置</a>
+    <div class="field">
+        <label for="f-country">主办国家</label>
+        <select id="f-country" name="country">
+            <option value="0">全部三国球场</option>
+            <?php foreach ($overview['countries'] as $c): ?>
+                <option value="<?= (int)$c['id'] ?>"<?= ((int)$filters['country'] === (int)$c['id']) ? ' selected' : '' ?>>
+                    <?= h($c['name']) ?>（<?= (int)$c['venue_count'] ?> 座球场）
+                </option>
+            <?php endforeach ?>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="f-stage">赛事阶段</label>
+        <select id="f-stage" name="stage">
+            <option value="0">全部阶段</option>
+            <?php foreach ($overview['stages'] as $s): ?>
+                <option value="<?= (int)$s['id'] ?>"<?= ((int)$filters['stage'] === (int)$s['id']) ? ' selected' : '' ?>>
+                    <?= h($s['name']) ?>
+                </option>
+            <?php endforeach ?>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="f-q">关键词搜索</label>
+        <input id="f-q" name="q" type="search" value="<?= h((string)($filters['q'] ?? '')) ?>" placeholder="队名 / 三位码 / 城市 / 球场">
+    </div>
+
+    <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" type="submit">筛选赛程</button>
+        <a class="btn btn-secondary" href="<?= h(url('matches')) ?>">重置</a>
+    </div>
 </form>
-<div class="overview-grid matches-grid">
-    <section><div class="section-head"><?php section_title('FIXTURES & RESULTS','比赛列表'); ?><span class="count"><?= h(count($matches)) ?> 场</span></div><?php render_match_list($matches); ?></section>
-    <aside><?php render_chart($chart,true); ?><p class="source-note">赛果数据来自 FIFA 公开赛程。点球大战单独列示。<a href="https://api.fifa.com/api/v3/calendar/matches?idcompetition=17&amp;idseason=285023&amp;count=120" target="_blank" rel="noopener">查看数据源 ↗</a></p></aside>
-</div>
+
+<p class="filter-count">当前共检索到 <?= count($rows) ?> 场比赛</p>
+
+<?= render_match_list($rows) ?>
