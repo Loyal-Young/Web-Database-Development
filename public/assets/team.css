@@ -1,0 +1,334 @@
+.team-scroll-stage {
+    max-width: 820px;
+    margin: 12px auto 36px;
+    padding: 8px 24px 0;
+    overflow-x: clip;
+}
+
+.team-scroll {
+    position: relative;
+}
+
+.scroll-rod {
+    position: relative;
+    z-index: 2;
+    height: 18px;
+    width: calc(100% + 36px);
+    margin-left: -18px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #274469 0%, #0b1f3a 55%, #071427 100%);
+    box-shadow:
+        0 4px 12px rgba(11, 31, 58, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.24);
+}
+
+.scroll-rod::before,
+.scroll-rod::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 14px;
+    height: 24px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #e2c896 0%, #b59155 58%, #836433 100%);
+    box-shadow:
+        0 2px 6px rgba(11, 31, 58, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.scroll-rod::before {
+    left: -5px;
+}
+
+.scroll-rod::after {
+    right: -5px;
+}
+
+.scroll-rod.is-bottom {
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.scroll-rod.is-bottom:hover {
+    filter: brightness(1.08);
+}
+
+.scroll-viewport {
+    overflow: hidden;
+    animation: teamScrollUnfurl 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.team-scroll.is-interactive .scroll-viewport {
+    animation: none;
+    max-height: none;
+    transition: max-height 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.team-scroll.is-rolled .scroll-viewport {
+    max-height: 0 !important;
+    opacity: 0.65;
+}
+
+.scroll-paper {
+    position: relative;
+    background: #fcfbf7;
+    border-left: 1px solid rgba(11, 31, 58, 0.1);
+    border-right: 1px solid rgba(11, 31, 58, 0.1);
+    padding: 18px 22px;
+    box-shadow:
+        inset 18px 0 22px -20px rgba(11, 31, 58, 0.16),
+        inset -18px 0 22px -20px rgba(11, 31, 58, 0.16),
+        0 14px 32px rgba(11, 31, 58, 0.08);
+}
+
+.scroll-inner {
+    padding: 40px 48px 36px;
+    border: 1px solid rgba(181, 145, 85, 0.28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(252, 251, 247, 0.85) 100%);
+    animation: teamScrollInk 0.65s ease 0.25s both;
+}
+
+.scroll-header {
+    text-align: center;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(11, 31, 58, 0.12);
+}
+
+.scroll-kicker {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--pitch);
+}
+
+.scroll-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    line-height: 1.3;
+}
+
+.scroll-subtitle {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+}
+
+.scroll-section {
+    margin-top: 28px;
+}
+
+.scroll-section-label {
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    border-bottom: 1px solid rgba(11, 31, 58, 0.12);
+}
+
+.scroll-member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scroll-member-row {
+    padding: 14px 0;
+    border-bottom: 1px dashed rgba(11, 31, 58, 0.14);
+}
+
+.scroll-member-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+}
+
+.scroll-member-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.scroll-member-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+}
+
+.scroll-member-role {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pitch);
+    white-space: nowrap;
+}
+
+.scroll-member-bio {
+    margin: 6px 0 4px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink-2);
+}
+
+.scroll-member-resp {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+}
+
+.scroll-thanks p {
+    margin: 12px 0 0;
+    font-size: 14.5px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    text-indent: 2em;
+}
+
+.scroll-thanks p:first-child {
+    margin-top: 6px;
+}
+
+.scroll-colophon {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(11, 31, 58, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.scroll-signoff {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.scroll-seal {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    border: 1.5px solid #b83232;
+    border-radius: 4px;
+    color: #b83232;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.05;
+    padding: 2px;
+    background: rgba(184, 50, 50, 0.04);
+    user-select: none;
+}
+
+.scroll-controls {
+    margin-top: 16px;
+    text-align: center;
+}
+
+.scroll-toggle-btn {
+    border: 0;
+    background: transparent;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+.scroll-toggle-btn:hover {
+    color: var(--pitch);
+}
+
+@keyframes teamScrollUnfurl {
+    0% {
+        max-height: 0;
+        opacity: 0.75;
+    }
+    100% {
+        max-height: 2200px;
+        opacity: 1;
+    }
+}
+
+@keyframes teamScrollInk {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 640px) {
+    .team-scroll-stage {
+        margin-top: 4px;
+        padding: 4px 12px 0;
+    }
+
+    .scroll-rod {
+        width: calc(100% + 16px);
+        margin-left: -8px;
+        height: 16px;
+    }
+
+    .scroll-rod::before,
+    .scroll-rod::after {
+        width: 11px;
+        height: 20px;
+        top: -2px;
+    }
+
+    .scroll-rod::before {
+        left: -3px;
+    }
+
+    .scroll-rod::after {
+        right: -3px;
+    }
+
+    .scroll-paper {
+        padding: 12px;
+    }
+
+    .scroll-inner {
+        padding: 26px 20px 24px;
+    }
+
+    .scroll-title {
+        font-size: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-viewport,
+    .scroll-inner,
+    .team-scroll.is-interactive .scroll-viewport {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .scroll-viewport {
+        max-height: none;
+        opacity: 1;
+    }
+
+    .scroll-inner {
+        opacity: 1;
+        transform: none;
+    }
+}

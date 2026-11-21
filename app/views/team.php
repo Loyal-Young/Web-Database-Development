@@ -1,82 +1,48 @@
-<?php
-echo page_title(
-    '课程团队与文档',
-    $team['name'] ?? '北美看台',
-    ($team['tagline'] ?? '') . ' — ' . ($team['bio'] ?? '')
-);
-?>
+<section class="team-scroll-stage" aria-label="关于团队">
+    <article class="team-scroll" data-team-scroll>
+        <div class="scroll-rod is-top" aria-hidden="true"></div>
+        <div class="scroll-viewport" data-scroll-viewport>
+            <div class="scroll-paper">
+                <div class="scroll-inner">
+                    <header class="scroll-header">
+                        <p class="scroll-kicker">互联网数据库开发 · 课程团队志</p>
+                        <h1 class="scroll-title"><?= h($team['name'] ?? '北美看台') ?></h1>
+                        <p class="scroll-subtitle">2026 美加墨世界杯数字档案</p>
+                    </header>
 
-<section style="margin-bottom:36px;" aria-label="团队成员分工">
-    <div class="section-head">
-        <h2><span class="section-tag">四人协作</span>核心团队分工（共 <?= count($members ?? []) ?> 名成员）</h2>
-    </div>
-    <div class="team-members-grid">
-        <?php foreach ($members ?? [] as $m): ?>
-            <?php $w = max(0, min(100, (int)($m['workload'] ?? 0))); ?>
-            <article class="member-card">
-                <div class="member-head">
-                    <div>
-                        <span class="member-name"><?= h($m['display_name']) ?></span>
-                        <span class="badge badge-blue" style="margin-left:8px;"><?= h($m['role']) ?></span>
-                    </div>
-                    <span class="badge badge-green">占比 <?= $w ?>%</span>
+                    <section class="scroll-section" aria-label="团队成员与分工">
+                        <h2 class="scroll-section-label">团队成员</h2>
+                        <ul class="scroll-member-list">
+                            <?php foreach ($members ?? [] as $m): ?>
+                                <?php $w = max(0, min(100, (int)($m['workload'] ?? 0))); ?>
+                                <li class="scroll-member-row">
+                                    <div class="scroll-member-top">
+                                        <span class="scroll-member-name"><?= h($m['display_name']) ?></span>
+                                        <span class="scroll-member-role"><?= h($m['role']) ?> · <?= $w ?>%</span>
+                                    </div>
+                                    <p class="scroll-member-bio"><?= h($m['bio']) ?></p>
+                                    <p class="scroll-member-resp">主要职责：<?= h($m['responsibility']) ?></p>
+                                </li>
+                            <?php endforeach ?>
+                        </ul>
+                    </section>
+
+                    <section class="scroll-section scroll-thanks" aria-label="课程致谢">
+                        <h2 class="scroll-section-label">课程致谢</h2>
+                        <p>通过《互联网数据库开发》这门课程，我们系统学习了数据库设计、Web 后端开发与前后端交互的完整知识体系，理解了从需求分析、表结构建模到数据查询与页面呈现之间的内在联系。</p>
+                        <p>在项目实践过程中，我们在分工协作、编码调试与功能打磨中，掌握了数据库应用开发、问题排查与团队配合的实际方法，把课堂所学真正落地到了一个完整的作品之中。最后，衷心感谢老师半个学期以来的悉心讲授与耐心指导。</p>
+                    </section>
+
+                    <footer class="scroll-colophon">
+                        <span class="scroll-signoff"><?= h($team['name'] ?? '北美看台') ?>小组 · 2026</span>
+                        <span class="scroll-seal" aria-hidden="true"><span>北</span><span>美</span><span>看</span><span>台</span></span>
+                    </footer>
                 </div>
-                <p style="margin:0;font-size:14px;color:var(--ink-2);"><?= h($m['bio']) ?></p>
-                <p style="margin:0;font-size:13px;color:var(--muted);"><strong>主要职责：</strong><?= h($m['responsibility']) ?></p>
-                <div class="member-bar" aria-label="工作量占比 <?= $w ?>%"><span style="width:<?= $w ?>%;"></span></div>
-            </article>
-        <?php endforeach ?>
-    </div>
-</section>
-
-<section id="course-archives" aria-label="课程文档与作业下载">
-    <div class="section-head">
-        <h2><span class="section-tag">课程材料</span>项目文档与作业归档</h2>
-        <span style="font-size:13px;color:var(--muted);">需求、设计、实现、部署手册与展示文稿离线下载</span>
-    </div>
-
-    <?php if (empty($files)): ?>
-        <div class="card-soft"><p style="margin:0;color:var(--muted);">当前文档目录下未发现可下载文件。</p></div>
-    <?php else: ?>
-        <div class="archive-list">
-            <?php foreach ($files as $f): ?>
-                <?php
-                $kb = round(((int)($f['size'] ?? 0)) / 1024, 1);
-                $ext = strtoupper(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
-                ?>
-                <div class="archive-item">
-                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                        <span class="badge <?= $ext === 'PPTX' ? 'badge-gold' : 'badge-green' ?>" style="flex-shrink:0;"><?= h($ext ?: 'DOC') ?></span>
-                        <div style="min-width:0;">
-                            <div style="font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= h($f['name']) ?></div>
-                            <div style="font-size:12px;color:var(--muted);margin-top:2px;">文件大小：<?= $kb ?> KB</div>
-                        </div>
-                    </div>
-                    <a class="btn btn-secondary btn-sm" href="<?= h($f['url']) ?>" download>下载 ↓</a>
-                </div>
-            <?php endforeach ?>
+            </div>
         </div>
-    <?php endif ?>
-
-    <?php if (!empty($personalFiles)): ?>
-        <h3 style="margin:24px 0 12px;font-size:16px;font-weight:800;">个人课程材料</h3>
-        <div class="archive-list">
-            <?php foreach ($personalFiles as $pf): ?>
-                <?php
-                $kb = round(((int)($pf['size'] ?? 0)) / 1024, 1);
-                $ext = strtoupper(pathinfo((string)$pf['name'], PATHINFO_EXTENSION));
-                ?>
-                <div class="archive-item">
-                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                        <span class="badge badge-blue" style="flex-shrink:0;"><?= h($ext ?: 'DOC') ?></span>
-                        <div style="min-width:0;">
-                            <div style="font-size:14px;font-weight:800;color:var(--ink);"><?= h($pf['name']) ?></div>
-                            <div style="font-size:12px;color:var(--muted);margin-top:2px;">文件大小：<?= $kb ?> KB</div>
-                        </div>
-                    </div>
-                    <a class="btn btn-secondary btn-sm" href="<?= h($pf['url']) ?>" download>下载 ↓</a>
-                </div>
-            <?php endforeach ?>
+        <div class="scroll-rod is-bottom" data-scroll-rod-toggle title="点击收起或展开卷轴" aria-hidden="true"></div>
+        <div class="scroll-controls">
+            <button type="button" class="scroll-toggle-btn" data-scroll-toggle aria-expanded="true">收起卷轴</button>
         </div>
-    <?php endif ?>
+    </article>
 </section>
