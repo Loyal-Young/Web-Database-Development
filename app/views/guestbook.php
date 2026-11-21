@@ -1,20 +1,55 @@
 <?php
-/**
- * 北美看台 · 球迷留言
- * 展示已审核留言并发送带防伪令牌的留言请求。
- */
-page_title('SUPPORTERS’ BOOK','球迷留言','哪一场比赛让你印象最深？在看台上留下你的观赛记忆。');
+$subTabs = '<div class="subtab-bar" role="tablist" aria-label="看台社区切换">'
+    . '<a class="subtab" href="' . h(url('news')) . '">看台手记</a>'
+    . '<a class="subtab is-active" href="' . h(url('guestbook')) . '" aria-current="page">球迷留言</a>'
+    . '</div>';
+
+echo page_title(
+    '手记与社区',
+    '球迷留言与观赛记忆',
+    '留下你对 2026 美加墨世界杯 48 支球队或北美赛场的印象，经管理员审核后公开展示。',
+    $subTabs
+);
 ?>
-<div class="two-col">
-    <section><div class="section-head"><?php section_title('FROM THE FANS','看台上的声音'); ?><span class="count"><?= h(count($messages)) ?> 条</span></div>
-    <?php foreach ($messages as $msg): ?><article class="fan-note"><div class="fan-avatar"><?= sport_icon('message',18) ?></div><div><div class="note-meta"><b><?= h($msg['nickname']) ?></b><time><?= h(substr($msg['created_at'],0,16)) ?></time></div><p class="preserve"><?= h($msg['body']) ?></p></div></article><?php endforeach ?>
-    <?php if (!$messages): ?><p class="empty">这里还没有公开留言，欢迎留下第一条观赛记忆。</p><?php endif ?></section>
-    <section class="form-panel"><div class="eyebrow">LEAVE A MESSAGE</div><h2>写下你的留言</h2><p class="hint">提交后由管理员审核，通过后展示。</p>
-        <form method="post" action="<?= h(url('guestbook')) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="message">
-            <input type="hidden" name="message_token" value="<?= h($messageToken) ?>">
-            <label>昵称<input name="nickname" required maxlength="30" autocomplete="nickname" placeholder="你的看台昵称"></label>
-            <label><span class="message-heading">留言内容<small class="field-help" id="message-help">最多500字<span data-character-count aria-hidden="true"></span></small></span><textarea name="body" rows="5" required maxlength="500" aria-describedby="message-help" placeholder="分享一段看球记忆…" ></textarea></label>
-            <button class="btn dark" type="submit">提交留言 <?= sport_icon('arrow',16) ?></button>
+
+<div class="guestbook-layout">
+    <section class="card" aria-label="发布新留言">
+        <h2 style="margin:0 0 6px;font-size:18px;font-weight:800;">写下你的观赛感受</h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">新提交留言默认进入待审核队列，审核通过后将在右侧留言墙显示。</p>
+        <form class="form-grid" method="post" action="<?= h(url('guestbook')) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="message">
+            <input type="hidden" name="message_token" value="<?= h($messageToken ?? '') ?>">
+            <div class="field">
+                <label for="gb-nickname">球迷昵称</label>
+                <input id="gb-nickname" name="nickname" type="text" maxlength="24" required placeholder="例如：阿兹特克夜风">
+            </div>
+            <div class="field">
+                <label for="gb-body">留言内容</label>
+                <textarea id="gb-body" name="body" maxlength="300" required placeholder="聊聊令你印象最深的场次或球队…"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">提交留言</button>
         </form>
+    </section>
+
+    <section aria-label="已审核留言列表">
+        <div class="section-head">
+            <h2><span class="section-tag">已过审</span>精选看台回响（<?= count($messages ?? []) ?> 条）</h2>
+        </div>
+        <?php if (empty($messages)): ?>
+            <div class="card-soft"><p style="margin:0;color:var(--muted);">目前暂无公开留言，成为第一位留言的球迷吧！</p></div>
+        <?php else: ?>
+            <div class="message-list">
+                <?php foreach ($messages as $m): ?>
+                    <article class="message-card">
+                        <div class="message-meta">
+                            <span class="message-author"><?= h($m['nickname']) ?></span>
+                            <span class="message-time"><?= h(substr((string)$m['created_at'], 0, 16)) ?></span>
+                        </div>
+                        <p class="message-body"><?= h($m['body']) ?></p>
+                    </article>
+                <?php endforeach ?>
+            </div>
+        <?php endif ?>
     </section>
 </div>

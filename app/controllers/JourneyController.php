@@ -1,31 +1,61 @@
 <?php
-/**
- * 北美看台 · 球队征程控制器
- * 验证球队代号，载入该队的比赛记录与累计进失球。
- */
+
 declare(strict_types=1);
 
 final class JourneyController
 {
-    public function __construct(private JourneyModel $journeys, private CommunityModel $community) {}
+    public function __construct(
+        private JourneyModel $model,
+        private SquadModel $squadModel,
+        private CommunityModel $community
+    ) {
+    }
 
     public function show(): void
     {
-        $team = $this->community->team();
-        $roster = $this->journeys->roster();
-        $directory = array_column($roster, null, 'code');
-        $code = strtoupper(request_text($_GET,'team',3,false));
-        if ($code === '') {
-            $code = isset($directory['ESP']) ? 'ESP' : (array_key_first($directory) ?? '');
+        $teams = $this->model->roster();
+        $code = strtoupper(request_text($_GET, 'team', 12, false));
+        $selected = null;
+        foreach ($teams as $t) {
+            if ($t['code'] === $code) {
+                $selected = $t;
+                break;
+            }
         }
-        if ($code !== '' && !isset($directory[$code])) {
-            fail(404,'未收录该球队，请从球队征程中选择参赛队伍。');
+        if ($selected === null) {
+            foreach ($teams as $t) {
+                if ($t['code'] === 'ESP') {
+                    $selected = $t;
+                    break;
+                }
+            }
         }
-        $nation = $directory[$code] ?? null;
-        $data = compact('team','roster','nation');
-        if ($nation) {
-            $data += $this->journeys->campaign((int)$nation['id']);
+        if ($selected === null && $teams) {
+            $selected = $teams[0];
         }
-        render('journey',$data);
+
+        $campaign = $selected ? $this->model->campaign((int)$selected['id']) : ['games' => [], 'record' => [], 'finish' => ''];
+        $squad = $selected ? $this->squadModel->profile((int)$selected['id']) : ['coach' => '', 'confederation' => '', 'description' => '', 'status' => '', 'players' => []];
+        if ($selected && empty($squad['confederation'])) {
+            $confedMap = [
+                'ALG'=>'CAF · 非洲足联','CIV'=>'CAF · 非洲足联','COD'=>'CAF · 非洲足联','CPV'=>'CAF · 非洲足联','EGY'=>'CAF · 非洲足联',
+                'GHA'=>'CAF · 非洲足联','MAR'=>'CAF · 非洲足联','RSA'=>'CAF · 非洲足联','SEN'=>'CAF · 非洲足联','TUN'=>'CAF · 非洲足联',
+                'AUS'=>'AFC · 亚足联','IRN'=>'AFC · 亚足联','IRQ'=>'AFC · 亚足联','JOR'=>'AFC · 亚足联','JPN'=>'AFC · 亚足联',
+                'KOR'=>'AFC · 亚足联','KSA'=>'AFC · 亚足联','QAT'=>'AFC · 亚足联','UZB'=>'AFC · 亚足联','NZL'=>'OFC · 大洋洲足联',
+                'ARG'=>'CONMEBOL · 南美足联','BRA'=>'CONMEBOL · 南美足联','COL'=>'CONMEBOL · 南美足联','ECU'=>'CONMEBOL · 南美足联',
+                'PAR'=>'CONMEBOL · 南美足联','URU'=>'CONMEBOL · 南美足联',
+                'CAN'=>'CONCACAF · 中北美及加勒比足联','CUW'=>'CONCACAF · 中北美及加勒比足联','HAI'=>'CONCACAF · 中北美及加勒比足联',
+                'MEX'=>'CONCACAF · 中北美及加勒比足联','PAN'=>'CONCACAF · 中北美及加勒比足联','USA'=>'CONCACAF · 中北美及加勒比足联',
+            ];
+            $squad['confederation'] = $confedMap[$selected['code']] ?? 'UEFA · 欧足联';
+        }
+
+        render('journey', [
+            'team' => $this->community->team(),
+            'teams' => $teams,
+            'selected' => $selected,
+            'campaign' => $campaign,
+            'squad' => $squad,
+        ]);
     }
 }

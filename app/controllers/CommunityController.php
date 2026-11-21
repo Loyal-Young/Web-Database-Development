@@ -15,6 +15,8 @@ final class CommunityController
         switch ($page) {
             case 'team':
                 $data['members'] = $this->model->members();
+                $data['files'] = $this->files('team');
+                $data['personalFiles'] = $this->files('personal');
                 break;
             case 'guestbook':
                 $data['messages'] = $this->model->messages();

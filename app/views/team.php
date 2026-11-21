@@ -1,12 +1,82 @@
 <?php
-/**
- * 北美看台 · 项目团队
- * 呈现团队简介、个人介绍、职责与工作量分配。
- */
-page_title('OUR TEAM','关于团队','认识世界杯专题站背后的课程设计团队。');
+echo page_title(
+    '课程团队与文档',
+    $team['name'] ?? '北美看台',
+    ($team['tagline'] ?? '') . ' — ' . ($team['bio'] ?? '')
+);
 ?>
-<section class="team-banner"><div><div class="eyebrow">NORTH STAND</div><h2><?= h($team['name']) ?></h2><p class="tagline"><?= h($team['tagline']) ?></p><p class="preserve"><?= h($team['bio']) ?></p></div><div class="mini-pitch" aria-hidden="true"><i></i><b></b><em></em></div></section>
-<section class="section-spaced"><div class="section-head"><?php section_title('THE CONTRIBUTORS','成员与分工'); ?></div>
-<p class="allocation-note">初始展示为建议分工，待成员确认。百分比表示各岗位拟承担的工作量。</p>
-<div class="member-grid"><?php foreach ($members as $person): ?><article class="member-card"><div class="member-top"><?= sport_icon('people',22) ?><span><?= h($person['role']) ?></span></div><h3><?= h($person['display_name']) ?></h3><p class="preserve"><?= h($person['bio']) ?></p><dl><dt>负责内容</dt><dd><?= h($person['responsibility']) ?></dd><dt>工作量分配</dt><dd><?= h($person['workload']) ?>%</dd></dl></article><?php endforeach ?></div>
+
+<section style="margin-bottom:36px;" aria-label="团队成员分工">
+    <div class="section-head">
+        <h2><span class="section-tag">四人协作</span>核心团队分工（共 <?= count($members ?? []) ?> 名成员）</h2>
+    </div>
+    <div class="team-members-grid">
+        <?php foreach ($members ?? [] as $m): ?>
+            <?php $w = max(0, min(100, (int)($m['workload'] ?? 0))); ?>
+            <article class="member-card">
+                <div class="member-head">
+                    <div>
+                        <span class="member-name"><?= h($m['display_name']) ?></span>
+                        <span class="badge badge-blue" style="margin-left:8px;"><?= h($m['role']) ?></span>
+                    </div>
+                    <span class="badge badge-green">占比 <?= $w ?>%</span>
+                </div>
+                <p style="margin:0;font-size:14px;color:var(--ink-2);"><?= h($m['bio']) ?></p>
+                <p style="margin:0;font-size:13px;color:var(--muted);"><strong>主要职责：</strong><?= h($m['responsibility']) ?></p>
+                <div class="member-bar" aria-label="工作量占比 <?= $w ?>%"><span style="width:<?= $w ?>%;"></span></div>
+            </article>
+        <?php endforeach ?>
+    </div>
+</section>
+
+<section id="course-archives" aria-label="课程文档与作业下载">
+    <div class="section-head">
+        <h2><span class="section-tag">课程材料</span>项目文档与作业归档</h2>
+        <span style="font-size:13px;color:var(--muted);">需求、设计、实现、部署手册与展示文稿离线下载</span>
+    </div>
+
+    <?php if (empty($files)): ?>
+        <div class="card-soft"><p style="margin:0;color:var(--muted);">当前文档目录下未发现可下载文件。</p></div>
+    <?php else: ?>
+        <div class="archive-list">
+            <?php foreach ($files as $f): ?>
+                <?php
+                $kb = round(((int)($f['size'] ?? 0)) / 1024, 1);
+                $ext = strtoupper(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
+                ?>
+                <div class="archive-item">
+                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                        <span class="badge <?= $ext === 'PPTX' ? 'badge-gold' : 'badge-green' ?>" style="flex-shrink:0;"><?= h($ext ?: 'DOC') ?></span>
+                        <div style="min-width:0;">
+                            <div style="font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= h($f['name']) ?></div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:2px;">文件大小：<?= $kb ?> KB</div>
+                        </div>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" href="<?= h($f['url']) ?>" download>下载 ↓</a>
+                </div>
+            <?php endforeach ?>
+        </div>
+    <?php endif ?>
+
+    <?php if (!empty($personalFiles)): ?>
+        <h3 style="margin:24px 0 12px;font-size:16px;font-weight:800;">个人课程材料</h3>
+        <div class="archive-list">
+            <?php foreach ($personalFiles as $pf): ?>
+                <?php
+                $kb = round(((int)($pf['size'] ?? 0)) / 1024, 1);
+                $ext = strtoupper(pathinfo((string)$pf['name'], PATHINFO_EXTENSION));
+                ?>
+                <div class="archive-item">
+                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                        <span class="badge badge-blue" style="flex-shrink:0;"><?= h($ext ?: 'DOC') ?></span>
+                        <div style="min-width:0;">
+                            <div style="font-size:14px;font-weight:800;color:var(--ink);"><?= h($pf['name']) ?></div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:2px;">文件大小：<?= $kb ?> KB</div>
+                        </div>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" href="<?= h($pf['url']) ?>" download>下载 ↓</a>
+                </div>
+            <?php endforeach ?>
+        </div>
+    <?php endif ?>
 </section>
