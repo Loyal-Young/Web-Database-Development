@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · home-replay.php
+ * 所属模块：首页赛事轮播。
+ * MVC 层级：View（视图局部）。
+ * 实际职责：组织重点赛事的图片与文案，渲染轮播画面、场次切换及播放控制。
+ */
 $slideMeta = [
     104 => [
         'img' => 'assets/hero-final.jpg',

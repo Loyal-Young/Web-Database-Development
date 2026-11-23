@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · admin.php
+ * 所属模块：后台管理。
+ * MVC 层级：View（视图）。
+ * 实际职责：展示登录表单、统计概览、团队与成员编辑、文章管理、留言审核和审计记录。
+ */
 $loggedIn = !empty($_SESSION['admin_id']);
 $pendingMessages = 0;
 foreach ($allMessages ?? [] as $msg) {

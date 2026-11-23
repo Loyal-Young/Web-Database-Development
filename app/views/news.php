@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · news.php
+ * 所属模块：看台手记。
+ * MVC 层级：View（视图）。
+ * 实际职责：展示已发布文章列表或文章详情，并提供社区页面切换入口。
+ */
 $subTabs = '<div class="subtab-bar" role="tablist" aria-label="看台社区切换">'
     . '<a class="subtab is-active" href="' . h(url('news')) . '" aria-current="page">看台手记</a>'
     . '<a class="subtab" href="' . h(url('guestbook')) . '">球迷留言</a>'

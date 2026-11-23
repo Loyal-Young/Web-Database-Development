@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · JourneyController.php
+ * 所属模块：球队档案。
+ * MVC 层级：Controller（控制器）。
+ * 实际职责：选择球队，组合比赛征程与阵容资料，提供球队档案页所需数据。
+ */
 
 declare(strict_types=1);
 

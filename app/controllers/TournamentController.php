@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · TournamentController.php
+ * 所属模块：赛事总览与赛程。
+ * MVC 层级：Controller（控制器）。
+ * 实际职责：组织首页概览、重点赛事和地球数据，处理赛程筛选并装配对应页面。
+ */
 
 declare(strict_types=1);
 

@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · guestbook.php
+ * 所属模块：球迷留言。
+ * MVC 层级：View（视图）。
+ * 实际职责：展示留言提交表单、一次性提交令牌和经审核的公开留言。
+ */
 $subTabs = '<div class="subtab-bar" role="tablist" aria-label="看台社区切换">'
     . '<a class="subtab" href="' . h(url('news')) . '">看台手记</a>'
     . '<a class="subtab is-active" href="' . h(url('guestbook')) . '" aria-current="page">球迷留言</a>'

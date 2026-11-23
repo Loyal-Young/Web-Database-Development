@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · bracket.php
+ * 所属模块：淘汰赛。
+ * MVC 层级：View（视图）。
+ * 实际职责：渲染淘汰赛卡片、晋级分支、季军赛以及缩放和区域切换控件。
+ */
 $renderCard = static function (array $m, string $branch, string $variant = 'normal'): void {
     $winner = (string)($m['winner_side'] ?? 'home');
     $homeWon = $winner === 'home';

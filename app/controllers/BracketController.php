@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · BracketController.php
+ * 所属模块：淘汰赛。
+ * MVC 层级：Controller（控制器）。
+ * 实际职责：读取淘汰赛数据，组织决赛两侧晋级分支及季军赛并交给视图展示。
+ */
 
 declare(strict_types=1);
 

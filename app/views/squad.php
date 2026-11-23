@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · squad.php
+ * 所属模块：球队阵容。
+ * MVC 层级：View（视图局部）。
+ * 实际职责：展示球队球员名单与本地照片，并提供完整球队档案的访问链接。
+ */
 $players = $squad['players'] ?? [];
 ?>
 <div class="hub-roster-section">

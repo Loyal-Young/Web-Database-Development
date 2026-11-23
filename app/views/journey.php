@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · journey.php
+ * 所属模块：球队档案。
+ * MVC 层级：View（视图）。
+ * 实际职责：展示球队成绩、累计进失球走势、阵容照片与逐场比赛，并提供切队和筛选控件。
+ */
 $games = $campaign['games'] ?? [];
 $rec = $campaign['record'] ?? ['wins' => 0, 'draws' => 0, 'losses' => 0, 'gf' => 0, 'ga' => 0];
 $finish = (string)($campaign['finish'] ?? '小组赛');

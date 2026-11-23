@@ -1,4 +1,11 @@
-<section class="team-scroll-stage" aria-label="关于团队">
+<?php
+/**
+ * 北美看台 · team.php
+ * 所属模块：团队展示与资料下载。
+ * MVC 层级：View（视图）。
+ * 实际职责：以卷轴结构展示团队与成员信息，并列出课程资料下载入口。
+ */
+?><section class="team-scroll-stage" aria-label="关于团队">
     <article class="team-scroll" data-team-scroll>
         <div class="scroll-rod is-top" aria-hidden="true"></div>
         <div class="scroll-viewport" data-scroll-viewport>

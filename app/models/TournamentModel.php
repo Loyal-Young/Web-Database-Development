@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · TournamentModel.php
+ * 所属模块：赛事总览与赛程。
+ * MVC 层级：Model（模型）。
+ * 实际职责：查询赛事统计、重点比赛和筛选赛程，汇总地球展示所需的球队战绩。
+ */
 
 declare(strict_types=1);
 

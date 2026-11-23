@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · home.php
+ * 所属模块：赛事首页。
+ * MVC 层级：View（视图）。
+ * 实际职责：组合赛事轮播、统计概览、球队地球交互区域及社区内容入口。
+ */
 require __DIR__ . '/home-replay.php';
 
 $stats = $overview['stats'] ?? [];

@@ -1,4 +1,10 @@
 <?php
+/**
+ * 北美看台 · matches.php
+ * 所属模块：赛程检索。
+ * MVC 层级：View（视图）。
+ * 实际职责：展示赛程筛选表单和比赛结果，提供球队档案与淘汰赛页面入口。
+ */
 $subTabs = '<div class="subtab-bar" role="tablist" aria-label="赛程视图切换">'
     . '<a class="subtab" href="' . h(url('bracket')) . '">32强至决赛全景</a>'
     . '<a class="subtab is-active" href="' . h(url('matches')) . '" aria-current="page">全部 104 场赛程</a>'
