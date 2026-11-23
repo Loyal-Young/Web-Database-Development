@@ -35,8 +35,9 @@
                         targetForm = form;
                     }
                 });
+            } else {
+                targetForm = document.querySelector('form[method="post"]:not(.logout-form)');
             }
-            targetForm = targetForm || document.querySelector('form[method="post"]:not(.logout-form)');
             if (targetForm) {
                 Object.entries(data).forEach(([k, v]) => {
                     if (k === 'csrf_token' || k === 'action') return;

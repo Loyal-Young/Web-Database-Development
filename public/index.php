@@ -72,7 +72,19 @@ try {
 } catch (Throwable $e) {
     if ($e instanceof InvalidArgumentException && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($page) && in_array($page,['admin','guestbook'],true)) {
         $allowed = $page === 'guestbook' ? ['nickname','body'] : ['action','id','username','name','tagline','bio','display_name','role','responsibility','workload','category','title','summary','body','status'];
-        $_SESSION['old_input'] = array_filter(array_intersect_key($_POST,array_flip($allowed)),static fn($v) => is_string($v) && strlen($v) <= 48000);
+        $oldInput = array_filter(array_intersect_key($_POST,array_flip($allowed)),static fn($v) => is_string($v) && strlen($v) <= 48000);
+        if ($page === 'admin' && ($oldInput['action'] ?? '') === 'article_edit') {
+            $editId = filter_var($oldInput['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($editId !== false) {
+                $fields = array_intersect_key($oldInput, array_flip(['title', 'summary', 'body', 'status']));
+                if (isset($oldInput['category'])) {
+                    $fields['category_id'] = $oldInput['category'];
+                }
+                $_SESSION['article_edit_forms'][$editId] = ['fields' => $fields, 'error' => $e->getMessage()];
+                redirect_to('admin', '', 'article-editor', ['edit_article' => $editId]);
+            }
+        }
+        $_SESSION['old_input'] = $oldInput;
         $_SESSION['form_errors'] = [$e->getMessage()];
         redirect_to($page,'');
     }

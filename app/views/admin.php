@@ -190,6 +190,9 @@ echo page_title(
                 <a class="btn btn-secondary btn-sm" href="<?= h(url('admin')) ?>#article-editor">取消编辑，切换至新建</a>
             <?php endif ?>
         </div>
+        <?php if (isset($articleError)): ?>
+            <p class="flash-banner is-error" role="alert" tabindex="-1" data-form-error><?= h($articleError) ?></p>
+        <?php endif ?>
 
         <form class="form-grid" method="post" action="<?= h(url('admin')) ?>" style="margin-bottom:22px;">
             <?= csrf_field() ?>

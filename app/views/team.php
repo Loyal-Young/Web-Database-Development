@@ -46,3 +46,22 @@
         </div>
     </article>
 </section>
+
+<section id="course-archives" class="course-archives" aria-labelledby="archives-title">
+    <div class="section-head"><h2 id="archives-title">作业下载</h2></div>
+    <?php foreach (['团队作业' => $files, '个人作业' => $personalFiles] as $groupName => $documents): ?>
+        <h3><?= h($groupName) ?></h3>
+        <?php if ($documents): ?>
+            <div class="archive-list">
+                <?php foreach ($documents as $document): ?>
+                    <a class="archive-item" href="<?= h($document['url']) ?>" download>
+                        <span><?= h($document['name']) ?></span>
+                        <?= sport_icon('download') ?>
+                    </a>
+                <?php endforeach ?>
+            </div>
+        <?php else: ?>
+            <p>暂无可下载的<?= h($groupName) ?>。</p>
+        <?php endif ?>
+    <?php endforeach ?>
+</section>

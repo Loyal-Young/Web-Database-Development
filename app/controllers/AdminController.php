@@ -26,6 +26,15 @@ final class AdminController
                         break;
                     }
                 }
+                if (!isset($data['editArticle'])) {
+                    fail(404, '文章不存在。');
+                }
+                if (isset($_SESSION['article_edit_forms'][$editId])) {
+                    $draft = $_SESSION['article_edit_forms'][$editId];
+                    $data['editArticle'] = array_replace($data['editArticle'], $draft['fields']);
+                    $data['articleError'] = $draft['error'];
+                    unset($_SESSION['article_edit_forms'][$editId]);
+                }
             }
         }
         render('admin',$data);

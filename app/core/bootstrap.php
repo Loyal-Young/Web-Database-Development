@@ -33,8 +33,10 @@ function open_database(): PDO
         throw new RuntimeException('球队阵容快照读取失败。');
     }
     $squadHash = $squadJson === null ? null : hash('sha256', $squadJson);
-    $storedHash = $version === 2 ? $db->query("SELECT checksum FROM dataset_versions WHERE name='squads'")->fetchColumn() : null;
-    if ($version === 2 && ($squadHash === null || $squadHash === $storedHash)
+    $datasets = $version === 2
+        ? $db->query("SELECT name, checksum FROM dataset_versions WHERE name IN ('squads', 'members_2026')")->fetchAll(PDO::FETCH_KEY_PAIR)
+        : [];
+    if (isset($datasets['members_2026']) && ($squadHash === null || $squadHash === ($datasets['squads'] ?? null))
         && $db->query('SELECT COUNT(*) FROM admin_users')->fetchColumn()) {
         return $db;
     }
@@ -59,6 +61,15 @@ function open_database(): PDO
                 throw new RuntimeException('球队阵容升级脚本读取失败。');
             }
             $db->exec($migration);
+        }
+        if (!$db->query("SELECT 1 FROM dataset_versions WHERE name='members_2026'")->fetchColumn()) {
+            $memberSql = file_get_contents(DATA_PATH . '/migrations/003_members.sql');
+            if ($memberSql === false) {
+                throw new RuntimeException('成员分工升级脚本读取失败。');
+            }
+            $db->exec($memberSql);
+            $record = $db->prepare("INSERT INTO dataset_versions(name, checksum) VALUES('members_2026', ?)");
+            $record->execute([hash('sha256', $memberSql)]);
         }
         // 文件暂缺时仍可浏览赛事；补充或更新快照后，在一次事务中导入。
         if ($squadJson !== null && $squadHash !== $db->query("SELECT checksum FROM dataset_versions WHERE name='squads'")->fetchColumn()) {
@@ -175,10 +186,10 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '">';
 }
 
-function redirect_to(string $page, string $message, string $anchor = ''): void
+function redirect_to(string $page, string $message, string $anchor = '', array $query = []): void
 {
     $_SESSION['flash'] = $message;
-    header('Location: ' . url($page) . ($anchor !== '' ? '#' . rawurlencode($anchor) : ''), true, 303);
+    header('Location: ' . url($page, $query) . ($anchor !== '' ? '#' . rawurlencode($anchor) : ''), true, 303);
     exit;
 }
 

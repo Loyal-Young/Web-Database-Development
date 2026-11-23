@@ -107,6 +107,7 @@ $pageName = $pageLabels[$page] ?? '访问提示';
             <a href="<?= h(url('news')) ?>">看台手记</a>
             <a href="<?= h(url('guestbook')) ?>">球迷留言</a>
             <a href="<?= h(url('team')) ?>">关于团队</a>
+            <a href="<?= h(url('team')) ?>#course-archives">作业下载</a>
         </nav>
     </div>
 </footer>

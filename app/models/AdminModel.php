@@ -42,6 +42,22 @@ final class AdminModel
 
     public function save(int $adminId, string $action, array $data): array
     {
+        // 先取得 SQLite 写锁，再读取原状态，保证同时提交的审核按顺序判重。
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            $result = $this->applyChange($adminId, $action, $data);
+            $this->db->exec('COMMIT');
+            return $result;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->exec('ROLLBACK');
+            }
+            throw $error;
+        }
+    }
+
+    private function applyChange(int $adminId, string $action, array $data): array
+    {
         $now = date('Y-m-d H:i:s');
         $targetId = 1;
         $auditAction = $action;
@@ -132,7 +148,7 @@ final class AdminModel
                 $curStmt->execute([$id]);
                 $cur = $curStmt->fetch();
                 if (!$cur) {
-                    throw new HttpError(404, '文章不存在。');
+                    fail(404, '文章不存在。');
                 }
                 $cat = request_int($data, 'category', 1);
                 $catCheck = $this->db->prepare('SELECT 1 FROM article_categories WHERE id = ?');
