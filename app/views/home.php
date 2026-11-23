@@ -3,18 +3,9 @@
  * 北美看台 · home.php
  * 所属模块：赛事首页。
  * MVC 层级：View（视图）。
- * 实际职责：组合赛事轮播、统计概览、球队地球交互区域及社区内容入口。
+ * 实际职责：展示首页控制器提供的赛事总览、轮播、地球数据和公开社区动态。
  */
 require __DIR__ . '/home-replay.php';
-
-$stats = $overview['stats'] ?? [];
-$continentCounts = ['all' => count($globeTeams), 'europe' => 0, 'americas' => 0, 'asia_oceania' => 0, 'africa' => 0, 'hosts' => 0];
-foreach ($globeTeams as $gt) {
-    $continentCounts[$gt['continent']] = ($continentCounts[$gt['continent']] ?? 0) + 1;
-    if (!empty($gt['is_host'])) {
-        $continentCounts['hosts']++;
-    }
-}
 ?>
 
 <section class="festival-ticker" aria-label="赛事总览数据">

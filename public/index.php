@@ -8,7 +8,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/core/bootstrap.php';
-foreach (['Tournament','Community','Admin'] as $module) {
+foreach (['Home','Tournament','Community','Admin'] as $module) {
     require PROJECT_ROOT . '/app/models/' . $module . 'Model.php';
     require PROJECT_ROOT . '/app/controllers/' . $module . 'Controller.php';
 }
@@ -38,8 +38,10 @@ try {
     if (!in_array($method,['GET','HEAD'],true)) {
         fail(405,'请求方式无效。');
     }
-    if (in_array($page,['home','matches'],true)) {
-        (new TournamentController(new TournamentModel($db),$community))->show($page);
+    if ($page === 'home') {
+        (new HomeController(new HomeModel($db),$community))->show();
+    } elseif ($page === 'matches') {
+        (new TournamentController(new TournamentModel($db),$community))->show();
     } elseif ($page === 'journey') {
         require PROJECT_ROOT . '/app/models/JourneyModel.php';
         require PROJECT_ROOT . '/app/models/SquadModel.php';
