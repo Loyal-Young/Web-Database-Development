@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · AdminController.php
+ * NKU观球台 · AdminController.php
  * 所属模块：后台管理。
  * MVC 层级：Controller（控制器）。
  * 实际职责：处理管理员登录与退出，装配管理页数据并调度资料维护、文章管理和留言审核。

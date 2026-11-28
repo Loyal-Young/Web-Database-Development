@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · TournamentModel.php
+ * NKU观球台 · TournamentModel.php
  * 所属模块：赛程检索。
  * MVC 层级：Model（模型）。
  * 实际职责：提供赛程筛选选项，查询符合主办国、阶段和关键词的比赛。

@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · SquadController.php
+ * NKU观球台 · SquadController.php
  * 所属模块：球队阵容。
  * MVC 层级：Controller（控制器）。
  * 实际职责：校验球队参数，组合阵容与比赛征程，输出独立页面或详情面板片段。

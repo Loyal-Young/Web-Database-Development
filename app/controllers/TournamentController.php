@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · TournamentController.php
+ * NKU观球台 · TournamentController.php
  * 所属模块：赛程检索。
  * MVC 层级：Controller（控制器）。
  * 实际职责：解析赛程筛选条件，装配赛程选择项和比赛列表。

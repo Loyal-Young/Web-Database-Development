@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · HomeController.php
+ * NKU观球台 · HomeController.php
  * 所属模块：赛事首页。
  * MVC 层级：Controller（控制器）。
  * 实际职责：装配赛事总览、轮播、地球数据和公开社区动态，渲染首页。

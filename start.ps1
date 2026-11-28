@@ -26,7 +26,7 @@ try {
             } catch { Start-Sleep -Milliseconds 250 }
         }
         if (-not $ready) { throw 'Startup check failed. Read server.log in the project directory.' }
-        Write-Host "North Stand 2026 is running at $url"
+        Write-Host "NKU 2026 is running at $url"
         Write-Host 'Admin user: admin. Read data/runtime/initial-admin.txt for the initial password.'
         Write-Host 'Press Ctrl+C in this window to stop.'
         if (-not $NoBrowser) { Start-Process $url }

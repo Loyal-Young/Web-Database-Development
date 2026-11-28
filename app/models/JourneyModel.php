@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · JourneyModel.php
+ * NKU观球台 · JourneyModel.php
  * 所属模块：球队征程。
  * MVC 层级：Model（模型）。
  * 实际职责：读取球队和比赛记录，按所选球队视角计算赛果、累计进失球及最终成绩。

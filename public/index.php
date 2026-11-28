@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · index.php
+ * NKU观球台 · index.php
  * 所属模块：请求入口。
  * 架构角色：基础设施（请求入口与路由分发）。
  * 实际职责：加载应用组件，分发页面与表单请求，执行 CSRF 校验并处理异常和输入恢复。
@@ -99,5 +99,5 @@ try {
     }
     http_response_code($code);
     $error = $code === 500 ? '数据服务暂时无法访问，请检查日志及目录权限。' : $e->getMessage();
-    render('error',['error'=>$error,'code'=>$code,'team'=>['name'=>'北美看台']]);
+    render('error',['error'=>$error,'code'=>$code,'team'=>['name'=>SITE_NAME]]);
 }

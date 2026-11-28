@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · layout.php
+ * NKU观球台 · layout.php
  * 所属模块：公共页面布局。
  * MVC 层级：View（视图布局）。
  * 实际职责：输出页面外壳、导航、状态反馈及输入恢复数据，载入当前业务视图和资源。
@@ -27,7 +27,7 @@ $pageLabels = [
 $isActive = static function (string $key) use ($page, $navMatch): bool {
     return in_array($page, $navMatch[$key] ?? [$key], true);
 };
-$siteName = $team['name'] ?? '北美看台';
+$siteName = $team['name'] ?? SITE_NAME;
 $pageName = $pageLabels[$page] ?? '访问提示';
 ?>
 <!doctype html>

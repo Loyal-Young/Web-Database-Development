@@ -1,4 +1,4 @@
--- 北美看台 · 球队资料与阵容快照；在现有数据库的事务内执行。
+-- NKU观球台 · 球队资料与阵容快照；在现有数据库的事务内执行。
 CREATE TABLE team_profiles (
     team_id INTEGER PRIMARY KEY REFERENCES national_teams(id) ON DELETE CASCADE,
     coach TEXT,

@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · components.php
+ * NKU观球台 · components.php
  * 所属模块：公共界面组件。
  * MVC 层级：View（视图辅助）。
  * 实际职责：提供图标、品牌标记、标题、比赛列表与图表的公共 HTML 渲染函数。

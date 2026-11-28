@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · CommunityModel.php
+ * NKU观球台 · CommunityModel.php
  * 所属模块：团队与社区。
  * MVC 层级：Model（模型）。
  * 实际职责：查询团队、成员、已发布文章和公开留言，并持久化待审核留言。

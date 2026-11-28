@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · SquadModel.php
+ * NKU观球台 · SquadModel.php
  * 所属模块：球队阵容。
  * MVC 层级：Model（模型）。
  * 实际职责：读取球队基本资料和离线阵容，按姓名与号码匹配经路径校验的本地照片。

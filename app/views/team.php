@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · team.php
+ * NKU观球台 · team.php
  * 所属模块：团队展示与资料下载。
  * MVC 层级：View（视图）。
  * 实际职责：以卷轴结构展示团队与成员信息，并列出课程资料下载入口。
@@ -13,7 +13,7 @@
                 <div class="scroll-inner">
                     <header class="scroll-header">
                         <p class="scroll-kicker">互联网数据库开发 · 课程团队志</p>
-                        <h1 class="scroll-title"><?= h($team['name'] ?? '北美看台') ?></h1>
+                        <h1 class="scroll-title"><?= h($team['name'] ?? SITE_NAME) ?></h1>
                         <p class="scroll-subtitle">2026 美加墨世界杯数字档案</p>
                     </header>
 
@@ -41,7 +41,7 @@
                     </section>
 
                     <footer class="scroll-colophon">
-                        <span class="scroll-signoff"><?= h($team['name'] ?? '北美看台') ?>小组 · 2026</span>
+                        <span class="scroll-signoff"><?= h($team['name'] ?? SITE_NAME) ?>小组 · 2026</span>
                         <span class="scroll-seal" aria-hidden="true"><span>北</span><span>美</span><span>看</span><span>台</span></span>
                     </footer>
                 </div>

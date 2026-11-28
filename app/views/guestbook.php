@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · guestbook.php
+ * NKU观球台 · guestbook.php
  * 所属模块：球迷留言。
  * MVC 层级：View（视图）。
  * 实际职责：展示留言提交表单、一次性提交令牌和经审核的公开留言。

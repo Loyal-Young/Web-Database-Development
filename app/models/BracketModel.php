@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · BracketModel.php
+ * NKU观球台 · BracketModel.php
  * 所属模块：淘汰赛。
  * MVC 层级：Model（模型）。
  * 实际职责：按球队出场序列推导淘汰赛来路与去向，结合比分和点球结果确定胜方。

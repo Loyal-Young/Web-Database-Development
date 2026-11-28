@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · bootstrap.php
+ * NKU观球台 · bootstrap.php
  * 所属模块：应用引导。
  * 架构角色：基础设施（应用引导与公共辅助）。
  * 实际职责：初始化 SQLite 数据库、迁移与名册快照，提供请求校验、会话、转义和视图装配辅助函数。
@@ -10,6 +10,7 @@ declare(strict_types=1);
 define('PROJECT_ROOT', dirname(__DIR__, 2));
 define('DATA_PATH', PROJECT_ROOT . '/data');
 define('RUNTIME_PATH', DATA_PATH . '/runtime');
+define('SITE_NAME', 'NKU观球台');
 date_default_timezone_set('Asia/Shanghai');
 
 function ensure_directory(string $path): void
@@ -37,9 +38,9 @@ function open_database(): PDO
     }
     $squadHash = $squadJson === null ? null : hash('sha256', $squadJson);
     $datasets = $version === 2
-        ? $db->query("SELECT name, checksum FROM dataset_versions WHERE name IN ('squads', 'members_2026')")->fetchAll(PDO::FETCH_KEY_PAIR)
+        ? $db->query("SELECT name, checksum FROM dataset_versions WHERE name IN ('squads', 'members_2026', 'team_brand_nku')")->fetchAll(PDO::FETCH_KEY_PAIR)
         : [];
-    if (isset($datasets['members_2026']) && ($squadHash === null || $squadHash === ($datasets['squads'] ?? null))
+    if (isset($datasets['members_2026'], $datasets['team_brand_nku']) && ($squadHash === null || $squadHash === ($datasets['squads'] ?? null))
         && $db->query('SELECT COUNT(*) FROM admin_users')->fetchColumn()) {
         return $db;
     }
@@ -73,6 +74,15 @@ function open_database(): PDO
             $db->exec($memberSql);
             $record = $db->prepare("INSERT INTO dataset_versions(name, checksum) VALUES('members_2026', ?)");
             $record->execute([hash('sha256', $memberSql)]);
+        }
+        if (!$db->query("SELECT 1 FROM dataset_versions WHERE name='team_brand_nku'")->fetchColumn()) {
+            $brandSql = file_get_contents(DATA_PATH . '/migrations/004_team_brand.sql');
+            if ($brandSql === false) {
+                throw new RuntimeException('团队队名更新脚本读取失败。');
+            }
+            $db->exec($brandSql);
+            $record = $db->prepare("INSERT INTO dataset_versions(name, checksum) VALUES('team_brand_nku', ?)");
+            $record->execute([hash('sha256', $brandSql)]);
         }
         // 文件暂缺时仍可浏览赛事；补充或更新快照后，在一次事务中导入。
         if ($squadJson !== null && $squadHash !== $db->query("SELECT checksum FROM dataset_versions WHERE name='squads'")->fetchColumn()) {

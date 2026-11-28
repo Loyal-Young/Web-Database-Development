@@ -1,6 +1,6 @@
 <?php
 /**
- * 北美看台 · CommunityController.php
+ * NKU观球台 · CommunityController.php
  * 所属模块：团队与社区。
  * MVC 层级：Controller（控制器）。
  * 实际职责：装配团队、文章和留言页面，校验留言令牌与提交间隔，并处理资料下载。
