@@ -29,6 +29,7 @@ $isActive = static function (string $key) use ($page, $navMatch): bool {
 };
 $siteName = $team['name'] ?? SITE_NAME;
 $pageName = $pageLabels[$page] ?? '访问提示';
+$iconVer = substr((string)(@md5_file(PROJECT_ROOT . '/public/assets/mark.svg') ?: '2'), 0, 8);
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -37,7 +38,10 @@ $pageName = $pageLabels[$page] ?? '访问提示';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#ffffff">
     <title><?= h($pageName) ?> · <?= h($siteName) ?> | 2026 世界杯</title>
-    <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon.ico?v=<?= h($iconVer) ?>" sizes="32x32">
+    <link rel="icon" href="assets/favicon.png?v=<?= h($iconVer) ?>" type="image/png" sizes="128x128">
+    <link rel="icon" href="assets/mark.svg?v=<?= h($iconVer) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/favicon.png?v=<?= h($iconVer) ?>">
     <link rel="stylesheet" href="assets/site.css">
     <link rel="stylesheet" href="assets/annual.css">
     <?php if ($page === 'home'): ?>

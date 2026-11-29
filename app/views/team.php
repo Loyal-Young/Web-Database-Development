@@ -42,7 +42,7 @@
 
                     <footer class="scroll-colophon">
                         <span class="scroll-signoff"><?= h($team['name'] ?? SITE_NAME) ?>小组 · 2026</span>
-                        <span class="scroll-seal" aria-hidden="true"><span>北</span><span>美</span><span>看</span><span>台</span></span>
+                        <span class="scroll-seal" aria-hidden="true"><span class="scroll-seal-en">NKU</span><span class="scroll-seal-zh">观球台</span></span>
                     </footer>
                 </div>
             </div>
